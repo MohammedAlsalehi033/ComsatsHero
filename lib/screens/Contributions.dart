@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:comsats_hero/models/users.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,6 +18,7 @@ class _ContributionsScreenState extends State<ContributionsScreen> with SingleTi
   final User? currentUser = FirebaseAuth.instance.currentUser;
   List<QueryDocumentSnapshot> otherChampions = [];
   QueryDocumentSnapshot? currentUserChampion;
+  StreamSubscription<QuerySnapshot>? _championsSub;
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -35,15 +38,16 @@ class _ContributionsScreenState extends State<ContributionsScreen> with SingleTi
     _loadChampions();
   }
 
-  void _loadChampions() async {
-    UserService.getChampions().listen((QuerySnapshot snapshot) {
+  void _loadChampions() {
+    _championsSub = UserService.getChampions().listen((QuerySnapshot snapshot) {
+      if (!mounted) return;
       setState(() {
         otherChampions.clear();
         currentUserChampion = null;
 
         for (var champion in snapshot.docs) {
           var championData = champion.data() as Map<String, dynamic>;
-          if (championData['email'] == currentUser!.email) {
+          if (championData['email'] == currentUser?.email) {
             currentUserChampion = champion;
           } else {
             otherChampions.add(champion);
@@ -57,6 +61,7 @@ class _ContributionsScreenState extends State<ContributionsScreen> with SingleTi
 
   @override
   void dispose() {
+    _championsSub?.cancel();
     _controller.dispose();
     super.dispose();
   }

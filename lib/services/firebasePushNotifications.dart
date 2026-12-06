@@ -1,28 +1,24 @@
-import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+// Background handlers must be top-level (or static) and kept from being
+// tree-shaken in release builds.
+@pragma('vm:entry-point')
+Future<void> _backgroundHandler(RemoteMessage message) async {
+  // Data-only messages have no notification payload.
+  debugPrint('Background message: ${message.notification?.body}');
+}
+
 class NotificationService {
-  static Future<void> handler(RemoteMessage message) async {
-    print(message.notification!.body!.toString());
-  }
-
+  /// Call after Firebase.initializeApp (done in main).
   static Future<void> initialize() async {
-    await Firebase.initializeApp();
-
-    FirebaseMessaging messaging = FirebaseMessaging.instance;
-
-    NotificationSettings settings = await messaging.requestPermission(
+    final settings = await FirebaseMessaging.instance.requestPermission(
       alert: true,
-      announcement: false,
       badge: true,
-      carPlay: false,
-      criticalAlert: false,
-      provisional: false,
       sound: true,
     );
+    debugPrint('Notification permission: ${settings.authorizationStatus}');
 
-    print('User granted permission: ${settings.authorizationStatus}');
-
-    FirebaseMessaging.onBackgroundMessage(handler);
+    FirebaseMessaging.onBackgroundMessage(_backgroundHandler);
   }
 }

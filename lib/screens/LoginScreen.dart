@@ -102,33 +102,6 @@ class _SignningWidgetState extends State<SignningWidget> with SingleTickerProvid
                     ),
                   ),
                   SizedBox(height: size.height * 0.02),
-                  ElevatedButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Facebook sign-in will be added later')),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey,
-                      minimumSize: Size(double.infinity, size.height * 0.07), // Dynamic button size
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                      textStyle: TextStyle(
-                        fontSize: size.width * 0.04, // Dynamic font size
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset('assets/facebook_icon.png', height: size.height * 0.03), // Dynamic icon size
-                        SizedBox(width: size.width * 0.02),
-                        Text("Sign In with Facebook"),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: size.height * 0.02),
                 ],
               ),
             ),

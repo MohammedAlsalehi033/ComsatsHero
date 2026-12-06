@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:comsats_hero/models/papers.dart';
-import 'package:comsats_hero/models/subjexts.dart';
 import 'package:comsats_hero/theme/Colors.dart';
 import 'package:comsats_hero/widgets/Cards.dart';
 import 'package:comsats_hero/widgets/MyDropDownSearch.dart';
@@ -16,9 +17,7 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderStateMixin {
-  final List<String> years = ['2022', '2021', '2020', '2019', '2018'];
-  final List<String> types = ['Mid', 'Final'];
-  late Future<List<String>> subjectsFuture;
+  StreamSubscription<QuerySnapshot>? _searchSub;
 
   String? selectedYear;
   String? selectedType;
@@ -33,8 +32,6 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-    subjectsFuture = MySubjects.getSubjects();
-
     _controller = AnimationController(
       duration: const Duration(milliseconds: 500),
       vsync: this,
@@ -48,12 +45,15 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
 
   @override
   void dispose() {
+    _searchSub?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   void _searchPapers() async {
     final List<ConnectivityResult> connectivityResult = await (Connectivity().checkConnectivity());
+
+    if (!mounted) return;
 
     if (connectivityResult.contains(ConnectivityResult.none)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -67,11 +67,22 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
           type: selectedType,
         );
 
-        results.listen((QuerySnapshot snapshot) {
+        // Only one live query at a time: a new search replaces the old one.
+        await _searchSub?.cancel();
+        setState(() {
+          searchResults = [];
+          loading = "Searching...";
+        });
+        _searchSub = results.listen((QuerySnapshot snapshot) {
+          if (!mounted) return;
           setState(() {
             searchResults = snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+            loading = "No paper was found, maybe you can help by uploading some papers";
             _controller.forward(from: 0.0); // Trigger the animation on new search results
           });
+        }, onError: (e) {
+          if (!mounted) return;
+          setState(() => loading = "Couldn't load papers. Please try again.");
         });
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -79,10 +90,6 @@ class _SearchScreenState extends State<SearchScreen> with SingleTickerProviderSt
         );
       }
     }
-
-    setState(() {
-      loading = "No paper was found, maybe you can help by uploading some papers";
-    });
   }
 
   void setSubject(String? subject) {

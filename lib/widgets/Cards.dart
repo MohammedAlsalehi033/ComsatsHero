@@ -218,10 +218,6 @@ class MyCards {
               'Contributions: $rank',
               style: TextStyle(fontSize: fontSize * 0.8, color: iconColor),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Text('Email: $email', style: TextStyle(fontSize: fontSize * 0.8)),
-            ),
             Text('Roll Number: $rollNumber', style: TextStyle(fontSize: fontSize * 0.8)),
           ],
         ),

@@ -1,4 +1,3 @@
-import 'package:camera/camera.dart';
 import 'package:comsats_hero/providers/ThemeProvider.dart';
 import 'package:comsats_hero/screens/MainScreen.dart';
 import 'package:comsats_hero/services/firebasePushNotifications.dart';
@@ -6,29 +5,16 @@ import 'package:comsats_hero/theme/Colors.dart';
 import 'package:comsats_hero/theme/Mythemes.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'screens/LoginScreen.dart';
 
-List<CameraDescription> cameras = [];
-
-Future<void> handler(RemoteMessage message) async {
-  print(message.notification!.body!.toString());
-}
-
 Future<void> main() async {
-  await dotenv.load(fileName: ".env");
-
+  // Must run before any plugin or asset access (dotenv reads an asset).
   WidgetsFlutterBinding.ensureInitialized();
-
-  try {
-    cameras = await availableCameras();
-  } on CameraException catch (e) {
-    print(e.code);
-  }
+  await dotenv.load(fileName: ".env");
 
   await Firebase.initializeApp(
     options: FirebaseOptions(

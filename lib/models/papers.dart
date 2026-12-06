@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 
 class PaperService {
   static final CollectionReference papersCollection = FirebaseFirestore.instance.collection('papers');
@@ -69,29 +71,48 @@ class PaperService {
     return similarPapers;
   }
 
+  /// Marks a paper verified and gives the uploader +1, exactly once:
+  /// verifying an already-verified paper changes nothing.
   static Future<void> verifyPaper(DocumentSnapshot paper) async {
-    await FirebaseFirestore.instance.collection('papers').doc(paper.id).update({
-      'verified': true,
+    final db = FirebaseFirestore.instance;
+    final paperRef = papersCollection.doc(paper.id);
+    await db.runTransaction((tx) async {
+      final fresh = await tx.get(paperRef);
+      final data = fresh.data() as Map<String, dynamic>?;
+      if (data == null || data['verified'] == true) return;
+      final userRef = db.collection('users').doc(data['userId'] as String);
+      final userSnap = await tx.get(userRef);
+      tx.update(paperRef, {'verified': true});
+      if (userSnap.exists) {
+        tx.update(userRef, {'rank': FieldValue.increment(1)});
+      }
     });
-    DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(paper['userId']).get();
-    if (userDoc.exists) {
-      int currentRanking = userDoc['rank'] ?? 0;
-      await FirebaseFirestore.instance.collection('users').doc(paper['userId']).update({
-        'rank': currentRanking + 1,
-      });
-    }
   }
 
-  static Future<void> deletePaper(String id)async {
-    await FirebaseFirestore.instance.collection("papers").doc(id).delete();
+  /// Deletes a paper's record and its uploaded file. Returns whether the
+  /// paper had been verified (and so had earned its uploader a point).
+  static Future<bool> deletePaper(String id) async {
+    final ref = papersCollection.doc(id);
+    final snap = await ref.get();
+    final data = snap.data() as Map<String, dynamic>?;
+    await ref.delete();
+    final filePath = data?['filePath'] as String?;
+    if (filePath != null && filePath.isNotEmpty) {
+      try {
+        await FirebaseStorage.instance.ref(filePath).delete();
+      } catch (e) {
+        debugPrint('Could not delete file $filePath: $e');
+      }
+    }
+    return data?['verified'] == true;
   }
 
   static Future<void> updatePaper(String paperId, Map<String, dynamic> updatedData) async {
     try {
       await FirebaseFirestore.instance.collection('papers').doc(paperId).update(updatedData);
     } catch (e) {
-      print('Failed to update paper: $e');
-      throw e;
+      debugPrint('Failed to update paper: $e');
+      rethrow;
     }
   }
 

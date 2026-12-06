@@ -60,10 +60,14 @@ class MyFireBaseAuth {
       print("User signed in: ${user.displayName} (${user.email})");
 
       final userInFirebase = await UserService.getUser(user.email!);
+      if (!userInFirebase.exists) {
+        // Wait for the record so the next screen can read and update it.
+        await UserService.createUser(user.email!, user.displayName ?? user.email!, user.email!, "");
+      }
+      if (!context.mounted) return;
       Navigator.of(context, rootNavigator: true).pop(); // Dismiss the loading indicator
 
       if (!userInFirebase.exists) {
-        UserService.createUser(user.email!, user.displayName!, user.email!, "");
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (context) => Profile()),
         );
@@ -74,8 +78,9 @@ class MyFireBaseAuth {
       }
 
     } catch (e) {
+      if (!context.mounted) return;
       Navigator.of(context, rootNavigator: true).pop(); // Dismiss the loading indicator
-      print("Error during Google sign in: $e");
+      debugPrint("Error during Google sign in: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Error during Google sign in: $e")),
       );

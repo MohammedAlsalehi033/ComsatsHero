@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:comsats_hero/models/Sections.dart';
 import 'package:comsats_hero/theme/Colors.dart';
@@ -19,13 +21,24 @@ class _TimeTableScreenState extends State<TimeTableScreen> {
   String loadingMessage = "Select a section and press search.";
   List<Map<String, dynamic>> examTimings = []; // To store exam timings
 
+  StreamSubscription<DocumentSnapshot>? _timingsSub;
+
   @override
-  void initState() {
-    super.initState();
+  void dispose() {
+    _timingsSub?.cancel();
+    super.dispose();
+  }
+
+  String _formatDate(DateTime d) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final mm = d.minute.toString().padLeft(2, '0');
+    return '${d.day} ${months[d.month - 1]} ${d.year}, ${d.hour}:$mm';
   }
 
   void _fetchExamTimings() async {
     final List<ConnectivityResult> connectivityResult = await (Connectivity().checkConnectivity());
+
+    if (!mounted) return;
 
     if (connectivityResult.contains(ConnectivityResult.none)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -35,17 +48,20 @@ class _TimeTableScreenState extends State<TimeTableScreen> {
       if (selectedSection != null) {
         Stream<DocumentSnapshot> resultStream = Sections.getExamTimings(selectedSection!);
 
-        resultStream.listen((DocumentSnapshot snapshot) {
-          if (snapshot.exists) {
-            List<dynamic> examData = snapshot['exam_data'];
-            setState(() {
-              examTimings = examData.map((item) => item as Map<String, dynamic>).toList();
-            });
-          } else {
-            setState(() {
+        await _timingsSub?.cancel();
+        _timingsSub = resultStream.listen((DocumentSnapshot snapshot) {
+          if (!mounted) return;
+          final data = snapshot.data() as Map<String, dynamic>?;
+          final List<dynamic> examData = (data?['exam_data'] as List<dynamic>?) ?? [];
+          setState(() {
+            examTimings = examData.map((item) => item as Map<String, dynamic>).toList();
+            if (examTimings.isEmpty) {
               loadingMessage = "No exam timings found. Please try another section.";
-            });
-          }
+            }
+          });
+        }, onError: (e) {
+          if (!mounted) return;
+          setState(() => loadingMessage = "Couldn't load exam timings. Please try again.");
         });
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -59,11 +75,6 @@ class _TimeTableScreenState extends State<TimeTableScreen> {
     setState(() {
       selectedSection = section;
     });
-  }
-
-  Future<void> shareToWhatsapp() async {
-    // Removed whatsapp_share functionality
-    // (Functionality disabled)
   }
 
 
@@ -86,14 +97,13 @@ class _TimeTableScreenState extends State<TimeTableScreen> {
             SizedBox(height: 8.h), // Reduced height
             FutureBuilder(future: Sections.getLastTimeUpdated(), builder: (context, snapshot) {
     if (snapshot.connectionState == ConnectionState.waiting) {
-            return Text("last time this data was updated: ");
-    }
-    if (snapshot.hasError) {
-                return const Text('Error loading sections');
-              } else {
-                Timestamp lastUpdated = snapshot.data!['lastUpdated'] as Timestamp;
-                return  Text("last time this data was updated: " + lastUpdated.toDate().toLocal().toString());
-              }
+              return const Text("Last updated: ...");
+            }
+            final lastUpdated = snapshot.data?.data()?['lastUpdated'];
+            if (snapshot.hasError || lastUpdated is! Timestamp) {
+              return const SizedBox.shrink();
+            }
+            return Text("Last updated: ${_formatDate(lastUpdated.toDate().toLocal())}");
             },),
             SizedBox(height: 8.h),
             SectionDropdown(setSection: setSection), // Dropdown for selecting section
@@ -110,26 +120,10 @@ class _TimeTableScreenState extends State<TimeTableScreen> {
             Expanded(
               child: examTimings.isEmpty
                   ? Center(child: Text(loadingMessage, style: TextStyle(fontSize: 12.sp))) // Smaller text for message
-                  : Column(
-                    children: [
-                      SizedBox(width: double.infinity,
-                        child: ElevatedButton.icon(icon: Icon(Icons.chat, color: Colors.white,),onPressed: ()async{/* whatsapp_share removed */}, label: Text('Share to whatsapp', style: TextStyle(color: myColors.textColorLight, fontSize: 12.sp)),
-                                      style: ElevatedButton.styleFrom(
-                                    backgroundColor: myColors.primaryColorLight,
-                                      padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
-                                    ),),
-                      ),
-                      Expanded(
-                        child: ListView.builder(
-                                        itemCount: examTimings.length,
-                                        itemBuilder: (context, index) {
-                        final timing = examTimings[index];
-                        return _buildExamTimingCard(timing);
-                                        },
-                                      ),
-                      ),
-                    ],
-                  ),
+                  : ListView.builder(
+                      itemCount: examTimings.length,
+                      itemBuilder: (context, index) => _buildExamTimingCard(examTimings[index]),
+                    ),
             ),
           ],
         ),
