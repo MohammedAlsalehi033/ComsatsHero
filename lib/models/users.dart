@@ -26,22 +26,14 @@ class UserService {
 
 
   static Future<void> blockUser(String userId) async {
-    await FirebaseFirestore.instance.collection('users').doc(userId).update({
-      'blocked': true,
-    });
-
-
-
-      await FirebaseFirestore.instance.collection('users').doc(userId).update({
-        'rank': 0,
-      });
-
+    await usersCollection.doc(userId).update({'blocked': true, 'rank': 0});
   }
 
   static Future<bool> isUserBlocked(String uid) async {
     DocumentSnapshot userDoc = await usersCollection.doc(uid).get();
     if (userDoc.exists) {
-      return userDoc.get('blocked') ?? false;
+      final data = userDoc.data() as Map<String, dynamic>?;
+      return data?['blocked'] == true;
     } else {
       return false;
     }
@@ -52,14 +44,15 @@ class UserService {
   }
 
 
-  static Future<void> decreaseRank(String userID)async {
-    late int currentRank;
-    await getUser(userID).then((value){
-      currentRank = value['rank'];
-    });
-
-    await usersCollection.doc(userID).update({
-      "rank" : currentRank - 1
+  /// Takes one point away, never going below zero.
+  static Future<void> decreaseRank(String userID) async {
+    final ref = usersCollection.doc(userID);
+    await FirebaseFirestore.instance.runTransaction((tx) async {
+      final snap = await tx.get(ref);
+      if (!snap.exists) return;
+      final data = snap.data() as Map<String, dynamic>;
+      final current = (data['rank'] as num?)?.toInt() ?? 0;
+      tx.update(ref, {'rank': current > 0 ? current - 1 : 0});
     });
   }
 }

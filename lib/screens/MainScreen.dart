@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/news.dart';
 import '../theme/Colors.dart';
-import 'profile.dart';
+import 'Profile.dart';
 import 'upload.dart';
 import 'Contributions.dart';
 import 'Search.dart';

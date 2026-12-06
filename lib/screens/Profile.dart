@@ -23,6 +23,58 @@ class _ProfileState extends State<Profile> {
   String _year = '';
   String _major = 'BAF';
   String _regNumber = '';
+  final _yearController = TextEditingController();
+  final _regController = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRollNumber();
+  }
+
+  @override
+  void dispose() {
+    _yearController.dispose();
+    _regController.dispose();
+    super.dispose();
+  }
+
+  /// Prefills the form with a saved roll number like "FA22-BSE-053".
+  Future<void> _loadRollNumber() async {
+    final email = user?.email;
+    if (email == null) return;
+    final doc = await UserService.getUser(email);
+    final data = doc.data() as Map<String, dynamic>?;
+    final roll = data?['rollNumber'] as String?;
+    final m = RegExp(r'^(SP|FA)(\d{2})-([A-Z0-9]{3})-(\d{3})$').firstMatch(roll ?? '');
+    if (m == null || !mounted) return;
+    setState(() {
+      _session = m.group(1)!;
+      _yearController.text = m.group(2)!;
+      if (_majors.contains(m.group(3))) _major = m.group(3)!;
+      _regController.text = m.group(4)!;
+    });
+  }
+
+  Future<void> _saveRollNumber(String registrationNumber) async {
+    setState(() => _saving = true);
+    try {
+      await UserService.addRollNumber(user!.email!, registrationNumber);
+      if (!mounted) return;
+      // Opened from the home screen: go back. Opened right after sign-up: go home.
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      } else {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const MainScreen()));
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save: $e')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   final List<String> _sessions = ['SP', 'FA'];
   final List<String> _majors = [
@@ -116,6 +168,7 @@ class _ProfileState extends State<Profile> {
                     ),
                     const SizedBox(height: 10),
                     TextFormField(
+                      controller: _yearController,
                       decoration: const InputDecoration(
                         labelText: 'Year',
                       ),
@@ -151,6 +204,7 @@ class _ProfileState extends State<Profile> {
                     ),
                     const SizedBox(height: 10),
                     TextFormField(
+                      controller: _regController,
                       decoration: const InputDecoration(
                         labelText: 'Registration Number',
                       ),
@@ -168,17 +222,12 @@ class _ProfileState extends State<Profile> {
                     ),
                     const SizedBox(height: 20),
                     ElevatedButton(
-                      onPressed: () {
+                      onPressed: _saving ? null : () {
                         if (_formKey.currentState!.validate()) {
                           _formKey.currentState!.save();
                           final registrationNumber = '$_session$_year-$_major-$_regNumber';
                           if (registrationNumber.length == 12) {
-                            print('Registration Number: $registrationNumber');
-                            UserService.addRollNumber(user!.email!, registrationNumber);
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(builder: (context) => MainScreen()),
-                            );
+                            _saveRollNumber(registrationNumber);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Registration number must be 12 characters long')),

@@ -47,40 +47,31 @@ class _UploadScreenState extends State<UploadScreen> with AutomaticKeepAliveClie
     });
   }
 
+  bool _isPdf(File f) => path.extension(f.path).toLowerCase() == '.pdf';
+
+  void _showMessage(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
   Future<void> _combineAndUploadFiles() async {
-    bool _isPDF = false;
-    if (await UserService.isUserBlocked(currentUser!.email!)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You were blocked by admin')),
-      );
-      return;
-    }
-
-    double totalFilesSize = _selectedFiles.fold(0, (sum, file) => sum + file.lengthSync());
-
-    for(var file in _selectedFiles){
-       _isPDF =  file.path.contains("pdf");
-       break;
-    }
-
-    if (totalFilesSize / (1024 * 1024) > 5) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Files must be less than 5 MB')),
-      );
-      return;
-    }
-
+    // Check the cheap, local things first.
     if (_selectedFiles.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select files')),
-      );
+      _showMessage('Please select files');
       return;
     }
-
     if (selectedYear == null || selectedSubject == null || selectedType == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select the proper options from above')),
-      );
+      _showMessage('Please select the proper options from above');
+      return;
+    }
+    final pdfCount = _selectedFiles.where(_isPdf).length;
+    final isSinglePdf = pdfCount == 1 && _selectedFiles.length == 1;
+    if (pdfCount > 0 && !isSinglePdf) {
+      _showMessage('Please either select multiple photos or a single PDF');
+      return;
+    }
+    if (_getTotalFileSizeInMb() > 5) {
+      _showMessage('Files must be less than 5 MB');
       return;
     }
 
@@ -88,24 +79,22 @@ class _UploadScreenState extends State<UploadScreen> with AutomaticKeepAliveClie
       _isUploading = true;
     });
 
+    bool uploaded = false;
     try {
-
-      if (_isPDF && _selectedFiles.length > 1){
-        ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Please either select multiple photos or single pdf')));
+      if (await UserService.isUserBlocked(currentUser!.email!)) {
+        _showMessage('You were blocked by admin');
         return;
       }
-     late File fileToUpload;
-      if(!_isPDF){
+
+      late File fileToUpload;
+      if (isSinglePdf) {
+        fileToUpload = _selectedFiles.first;
+      } else {
         final combinedPdf = await UploadService.combineFilesToPdf(_selectedFiles);
-        final compressedPath = "${combinedPdf.path}compressed";
+        final compressedPath = combinedPdf.path.replaceAll(RegExp(r'\.pdf$'), '_compressed.pdf');
         await PdfCompressor.compressPdfFile(combinedPdf.path, compressedPath, CompressQuality.HIGH);
         fileToUpload = File(compressedPath);
       }
-      else {
-        fileToUpload = File(_selectedFiles[0].path);
-      }
-
 
       await UploadService.uploadAndAddPaper(
         fileToUpload,
@@ -114,25 +103,21 @@ class _UploadScreenState extends State<UploadScreen> with AutomaticKeepAliveClie
         selectedType!,
         currentUser!.email!,
       );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Files combined and uploaded successfully')),
-      );
-
-      setState(() {
-        _selectedFiles = [];
-      });
+      uploaded = true;
+      _showMessage('Uploaded! An admin will review it soon.');
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to upload file: $e')),
-      );
+      _showMessage('Failed to upload file: $e');
     } finally {
-      setState(() {
-        _isUploading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isUploading = false;
+          if (uploaded) _selectedFiles = [];
+        });
+      }
     }
 
-    Navigator.pop(context);
+    // Leave the screen only when it worked, so a failed upload can be retried.
+    if (uploaded && mounted) Navigator.pop(context);
   }
 
   double _getTotalFileSizeInMb() {

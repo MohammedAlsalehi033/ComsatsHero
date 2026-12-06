@@ -30,12 +30,13 @@ class _VerifiedPapersScreenState extends State<VerifiedPapersScreen> {
           .doc(user.email)
           .get();
 
-      if (adminDoc.exists) {
+      if (adminDoc.exists && mounted) {
         setState(() {
           isAdmin = true;
         });
       }
     }
+    if (!mounted) return;
     setState(() {
       isLoading = false;
     });
@@ -147,14 +148,16 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
       final papers = await PaperService.fetchSimilarPapers(
         widget.paper['subject'],
         widget.paper['type'],
-        widget.paper['year'],
+        widget.paper['year'].toString(),
         widget.paper.id,
       );
+      if (!mounted) return;
       setState(() {
         similarPapers = papers;
         isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         isLoading = false;
       });
@@ -171,6 +174,38 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
         builder: (context) => PaperDetailScreen(paper: paper),
       ),
     );
+  }
+
+  Future<bool> _confirm(String title, String message, String action) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  /// Runs an admin action, reports failures, and closes the screen on success.
+  Future<void> _runAction(Future<void> Function() action) async {
+    try {
+      await action();
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Action failed: $e')),
+      );
+    }
   }
 
   Future<void> updatePaperDetails() async {
@@ -199,19 +234,19 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           FloatingActionButton.large(
-            onPressed: () async {
-              await PaperService.verifyPaper(widget.paper);
-              Navigator.pop(context);
-            },
+            onPressed: () => _runAction(() => PaperService.verifyPaper(widget.paper)),
             child: Icon(Icons.check_circle),
             tooltip: "verify the paper",
             heroTag: "1",
           ),
           FloatingActionButton.large(
             onPressed: () async {
-              await PaperService.deletePaper(widget.paper.id);
-              await UserService.decreaseRank(widget.paper['userId']);
-              Navigator.pop(context);
+              if (!await _confirm('Delete paper?', 'The file is removed for everyone.', 'Delete')) return;
+              await _runAction(() async {
+                final wasVerified = await PaperService.deletePaper(widget.paper.id);
+                // Only verified papers earned a point, so only those take one back.
+                if (wasVerified) await UserService.decreaseRank(widget.paper['userId']);
+              });
             },
             child: Icon(Icons.delete),
             tooltip: "delete the paper",
@@ -219,9 +254,13 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
           ),
           FloatingActionButton.large(
             onPressed: () async {
-              await UserService.blockUser(widget.paper['userId']);
-              await PaperService.deletePaper(widget.paper.id);
-              Navigator.pop(context);
+              if (!await _confirm('Block this user?',
+                  'They can no longer upload, this paper is deleted and their contributions reset to 0.',
+                  'Block')) return;
+              await _runAction(() async {
+                await UserService.blockUser(widget.paper['userId']);
+                await PaperService.deletePaper(widget.paper.id);
+              });
             },
             child: Icon(Icons.block),
             tooltip: "block the user",

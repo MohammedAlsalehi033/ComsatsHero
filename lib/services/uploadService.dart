@@ -6,20 +6,14 @@ import 'package:path_provider/path_provider.dart';
 
 
 class UploadService {
-  static Future<void> uploadAndAddPaper(File file, String year, String subject,String type, String userId) async {
-    try {
-      String fileName = '${DateTime.now().millisecondsSinceEpoch}_${file.path.split('/').last}';
-      Reference storageRef = FirebaseStorage.instance.ref().child('uploads/$userId/papers/$fileName');
-      UploadTask uploadTask = storageRef.putFile(file);
-      TaskSnapshot taskSnapshot = await uploadTask;
-      String downloadURL = await taskSnapshot.ref.getDownloadURL();
+  static Future<void> uploadAndAddPaper(File file, String year, String subject, String type, String userId) async {
+    String fileName = '${DateTime.now().millisecondsSinceEpoch}_${file.path.split('/').last}';
+    Reference storageRef = FirebaseStorage.instance.ref().child('uploads/$userId/papers/$fileName');
+    TaskSnapshot taskSnapshot = await storageRef.putFile(file);
+    String downloadURL = await taskSnapshot.ref.getDownloadURL();
 
-      PaperService.addPaper(year,subject,type,userId,storageRef.fullPath,downloadURL);
-    } catch (e) {
-      rethrow;
-    }
+    await PaperService.addPaper(year, subject, type, userId, storageRef.fullPath, downloadURL);
   }
-
 
   static Future<File> combineFilesToPdf(List<File> files) async {
     final pdf = pw.Document();
