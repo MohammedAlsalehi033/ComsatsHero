@@ -13,6 +13,34 @@ Comsats Hero is your go-to app for managing academic paper submissions. Designed
 
 Comsats Hero ensures a streamlined experience for managing academic papers, making it an essential tool for students and educational administrators alike. Download now and simplify your paper management process!
 
+## Development
+
+### Setup
+1. Install Flutter (stable).
+2. **Satoshi font** (not in the repo: its license doesn't allow redistributing the files).
+   Download it free from [fontshare.com/fonts/satoshi](https://www.fontshare.com/fonts/satoshi) and copy
+   `Satoshi-Regular.ttf`, `Satoshi-Medium.ttf`, `Satoshi-Bold.ttf` and `Satoshi-Black.ttf`
+   (from `Fonts/WEB/fonts`) into `assets/fonts/`.
+3. **Firebase keys**: put the project's `.env` file in the repo root (ask the owner; it's gitignored).
+4. `flutter pub get`
+
+### Browser preview (no Firebase, sample data)
+```
+flutter run -d chrome -t lib/main_preview.dart
+```
+Everything is clickable; nothing is saved. The preview user is an admin, so the review screens are visible.
+
+### Real app
+```
+flutter run            # on an Android phone or emulator
+```
+
+### Code layout
+- `lib/core/theme`: design tokens (colors, gradient, Satoshi type scale, radii, motion, icons)
+- `lib/core/widgets`: shared components (buttons with press animation, cards, chips, skeletons, confetti)
+- `lib/data`: models and repository interfaces; `firebase/` is the real backend, `mock/` feeds the preview
+- `lib/features`: one folder per screen group (auth, papers, exams, upload, heroes, profile, admin)
+
 ## Video Demo
 
 [![Watch the video](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://github.com/MohammedAlsalehi033/ComsatsHero/blob/master/WhatsApp%20Video%202024-08-11%20at%2000.55.30_4ec32869.mp4)

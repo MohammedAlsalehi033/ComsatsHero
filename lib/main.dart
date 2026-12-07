@@ -1,18 +1,13 @@
-import 'package:comsats_hero/providers/ThemeProvider.dart';
-import 'package:comsats_hero/screens/MainScreen.dart';
-import 'package:comsats_hero/services/firebasePushNotifications.dart';
-import 'package:comsats_hero/theme/Colors.dart';
-import 'package:comsats_hero/theme/Mythemes.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'screens/LoginScreen.dart';
 
+import 'app.dart';
+import 'data/firebase/firebase_services.dart';
+import 'services/push_notifications.dart';
+
+/// The real app (Android/iOS), backed by Firebase.
 Future<void> main() async {
-  // Must run before any plugin or asset access (dotenv reads an asset).
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
 
@@ -26,35 +21,9 @@ Future<void> main() async {
     ),
   );
 
-  User? currentUser = FirebaseAuth.instance.currentUser;
-
+  final services = buildFirebaseServices();
+  await services.auth.refreshCurrentUser();
   await NotificationService.initialize();
 
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider(MyThemes.darkTheme)),
-        ChangeNotifierProvider(create: (_) => MyColors()),
-      ],
-      child: MyApp(currentUser: currentUser,),
-    ),
-  );
-}
-
-class MyApp extends StatelessWidget {
-  final User? currentUser;
-
-  MyApp({this.currentUser});
-
-  @override
-  Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: Size(360, 690),
-      builder: (BuildContext context, Widget? child) {
-        return MaterialApp(
-          home: currentUser == null ? SignningWidget() : MainScreen(),
-        );
-      },
-    );
-  }
+  runApp(ComsatsHeroApp(services: services));
 }
