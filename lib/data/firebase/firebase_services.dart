@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/theme/app_icons.dart';
 import '../exam_parsing.dart';
 import '../models.dart';
 import '../repositories.dart';
@@ -415,7 +416,7 @@ class NativeDeviceServices implements DeviceServices {
   @override
   Widget thumbnail(PickedPage page) {
     if (page.isPdf || page.path == null) {
-      return const ColoredBox(color: Color(0xFFF0EFF5), child: Center(child: Icon(Icons.picture_as_pdf_outlined)));
+      return const ColoredBox(color: Color(0xFFF0EFF5), child: Center(child: AppIcon(AppIcons.fileText)));
     }
     return Image.file(File(page.path!), fit: BoxFit.cover, cacheWidth: 300);
   }

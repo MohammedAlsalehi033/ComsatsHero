@@ -100,8 +100,8 @@ class _NavBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _item(HomeTab.papers, 'Papers', PhosphorIconsRegular.files, PhosphorIconsFill.files),
-          _item(HomeTab.exams, 'Exams', PhosphorIconsRegular.calendarDots, PhosphorIconsFill.calendarDots),
+          _item(HomeTab.papers, 'Papers', AppIcons.files, AppIcons.files),
+          _item(HomeTab.exams, 'Exams', AppIcons.calendarDots, AppIcons.calendarDots),
           Expanded(
             // heightFactor 1: don't stretch the bar to the full screen height.
             child: Center(
@@ -116,21 +116,20 @@ class _NavBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: AppGradients.brand,
                     borderRadius: BorderRadius.circular(18),
-                    boxShadow: AppShadows.brandGlow,
                   ),
-                  child: const Icon(PhosphorIconsBold.plus, color: AppColors.white, size: 24),
+                  child: const AppIcon(AppIcons.plus, color: AppColors.white, size: 24),
                 ),
               ),
             ),
           ),
-          _item(HomeTab.heroes, 'Heroes', PhosphorIconsRegular.trophy, PhosphorIconsFill.trophy),
-          _item(HomeTab.profile, 'Profile', PhosphorIconsRegular.userCircle, PhosphorIconsFill.userCircle),
+          _item(HomeTab.heroes, 'Heroes', AppIcons.trophy, AppIcons.trophy),
+          _item(HomeTab.profile, 'Profile', AppIcons.userCircle, AppIcons.userCircle),
         ],
       ),
     );
   }
 
-  Widget _item(HomeTab tab, String label, IconData icon, IconData activeIcon) {
+  Widget _item(HomeTab tab, String label, AppIconData icon, AppIconData activeIcon) {
     final active = tab == current;
     return Expanded(
       child: Pressable(
@@ -148,17 +147,17 @@ class _NavBar extends StatelessWidget {
                 width: active ? 52 : 32,
                 height: 30,
                 decoration: BoxDecoration(
-                  gradient: active ? AppGradients.brandSoft : null,
+                  color: active ? AppColors.blue : null,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: AnimatedSwitcher(
                   duration: AppMotion.fast,
                   transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-                  child: Icon(
+                  child: AppIcon(
                     active ? activeIcon : icon,
                     key: ValueKey(active),
                     size: 22,
-                    color: active ? AppColors.purple : AppColors.gray600,
+                    color: active ? AppColors.white : AppColors.gray600,
                   ),
                 ),
               ),
@@ -167,8 +166,8 @@ class _NavBar extends StatelessWidget {
                 duration: AppMotion.fast,
                 style: AppText.caption.copyWith(
                   fontSize: 11.5,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: active ? AppColors.purple : AppColors.gray600,
+                  fontWeight: active ? FontWeight.w500 : FontWeight.w400,
+                  color: active ? AppColors.blue : AppColors.gray600,
                 ),
                 child: Text(label),
               ),

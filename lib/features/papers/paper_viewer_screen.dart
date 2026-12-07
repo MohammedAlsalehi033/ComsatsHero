@@ -55,7 +55,7 @@ class PaperViewerScreen extends StatelessWidget {
         toolbarHeight: 68,
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
-          child: AppIconButton(icon: PhosphorIconsBold.arrowLeft, label: 'Back', onPressed: () => Navigator.pop(context)),
+          child: AppIconButton(icon: AppIcons.arrowLeft, label: 'Back', onPressed: () => Navigator.pop(context)),
         ),
         leadingWidth: 60,
         title: Column(
@@ -71,7 +71,7 @@ class PaperViewerScreen extends StatelessWidget {
           ],
         ),
         actions: [
-          AppIconButton(icon: PhosphorIconsRegular.flag, label: 'Report a problem', onPressed: () => _report(context)),
+          AppIconButton(icon: AppIcons.flag, label: 'Report a problem', onPressed: () => _report(context)),
           const SizedBox(width: 12),
         ],
       ),
@@ -90,11 +90,11 @@ class PaperViewerScreen extends StatelessWidget {
               Expanded(
                 child: AppButton(
                   label: 'Download',
-                  icon: PhosphorIconsBold.downloadSimple,
+                  icon: AppIcons.downloadSimple,
                   onPressed: () async {
                     if (paper.downloadUrl.isEmpty) {
                       showToast(context, 'Preview only: the real app downloads the PDF here.',
-                          icon: PhosphorIconsFill.info);
+                          icon: AppIcons.info);
                       return;
                     }
                     await s.device.openUrl(paper.downloadUrl);
@@ -103,12 +103,12 @@ class PaperViewerScreen extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               AppIconButton(
-                icon: PhosphorIconsBold.shareNetwork,
+                icon: AppIcons.shareNetwork,
                 label: 'Share',
                 size: 56,
                 onPressed: () async {
                   if (paper.downloadUrl.isEmpty) {
-                    showToast(context, 'Preview only: the real app opens the share sheet.', icon: PhosphorIconsFill.info);
+                    showToast(context, 'Preview only: the real app opens the share sheet.', icon: AppIcons.info);
                     return;
                   }
                   await s.device.share(shareText);

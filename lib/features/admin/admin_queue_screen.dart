@@ -27,7 +27,7 @@ class _AdminQueueScreenState extends State<AdminQueueScreen> {
         leadingWidth: 60,
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
-          child: AppIconButton(icon: PhosphorIconsBold.arrowLeft, label: 'Back', onPressed: () => Navigator.pop(context)),
+          child: AppIconButton(icon: AppIcons.arrowLeft, label: 'Back', onPressed: () => Navigator.pop(context)),
         ),
         title: const Text('Review queue'),
       ),
@@ -35,15 +35,15 @@ class _AdminQueueScreenState extends State<AdminQueueScreen> {
         stream: _queue,
         builder: (context, snap) {
           if (snap.hasError) {
-            return const EmptyState(icon: PhosphorIconsDuotone.wifiSlash, title: 'Couldn’t load the queue', message: 'Check your connection.');
+            return const EmptyState(icon: AppIcons.wifiSlash, title: 'Couldn’t load the queue', message: 'Check your connection.');
           }
           final q = snap.data;
           if (q == null) return const Padding(padding: EdgeInsets.all(20), child: SkeletonList(count: 4, itemHeight: 104));
           if (q.isEmpty) {
             return const EmptyState(
-              icon: PhosphorIconsDuotone.checkCircle,
+              icon: AppIcons.checkCircle,
               title: 'All caught up',
-              message: 'No papers waiting. Nice work, admin hero.',
+              message: 'No papers waiting.',
             );
           }
           // Papers in the queue that share subject, year and type with another.
@@ -55,7 +55,7 @@ class _AdminQueueScreenState extends State<AdminQueueScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
             children: [
-              Text('${q.length} WAITING · OLDEST FIRST', style: AppText.overline),
+              Text('${q.length} waiting · oldest first', style: AppText.caption),
               const SizedBox(height: 12),
               for (var i = 0; i < q.length; i++)
                 Padding(
@@ -101,8 +101,8 @@ class _QueueCard extends StatelessWidget {
             children: [
               Tag(paper.type, fg: fg, bg: bg),
               Tag(paper.year, fg: AppColors.gray700, bg: AppColors.gray100),
-              Tag(paper.uploaderName ?? paper.uploaderId, fg: AppColors.gray700, bg: AppColors.gray100, icon: PhosphorIconsFill.user),
-              if (dupInQueue) const Tag('Possible duplicate', fg: AppColors.yellow, bg: AppColors.yellowSoft, icon: PhosphorIconsFill.copy),
+              Text('by ${paper.uploaderName ?? paper.uploaderId}', style: AppText.caption),
+              if (dupInQueue) const Tag('Possible duplicate', fg: AppColors.ink, bg: AppColors.yellow),
             ],
           ),
         ],

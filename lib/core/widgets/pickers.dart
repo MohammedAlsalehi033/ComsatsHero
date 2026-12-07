@@ -55,7 +55,7 @@ class _SearchPickerState extends State<_SearchPicker> {
                 onChanged: (v) => setState(() => _q = v),
                 decoration: InputDecoration(
                   hintText: widget.hint,
-                  prefixIcon: const Icon(PhosphorIconsRegular.magnifyingGlass, size: 20),
+                  prefixIcon: const AppIcon(AppIcons.magnifyingGlass, size: 20),
                   fillColor: AppColors.gray100,
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -86,7 +86,7 @@ class _SearchPickerState extends State<_SearchPicker> {
                             constraints: const BoxConstraints(minHeight: 52),
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                             decoration: BoxDecoration(
-                              color: sel ? AppColors.blueSoft : Colors.transparent,
+                              color: sel ? AppColors.blue : Colors.transparent,
                               borderRadius: BorderRadius.circular(AppRadius.md),
                             ),
                             child: Row(
@@ -94,10 +94,10 @@ class _SearchPickerState extends State<_SearchPicker> {
                                 Expanded(
                                   child: Text(item,
                                       style: AppText.body.copyWith(
-                                          fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                                          color: sel ? AppColors.blue : AppColors.ink)),
+                                          fontWeight: sel ? FontWeight.w500 : FontWeight.w400,
+                                          color: sel ? AppColors.white : AppColors.ink)),
                                 ),
-                                if (sel) const Icon(PhosphorIconsBold.check, color: AppColors.blue, size: 20),
+                                if (sel) const AppIcon(AppIcons.check, color: AppColors.white, size: 20),
                               ],
                             ),
                           ),
@@ -118,14 +118,14 @@ class PickerField extends StatelessWidget {
   final String? value;
   final String placeholder;
   final VoidCallback onTap;
-  final IconData icon;
+  final AppIconData icon;
   const PickerField({
     super.key,
     required this.label,
     required this.value,
     required this.onTap,
     this.placeholder = 'Choose',
-    this.icon = PhosphorIconsRegular.books,
+    this.icon = AppIcons.books,
   });
 
   @override
@@ -133,7 +133,7 @@ class PickerField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppText.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.gray700)),
+        Text(label, style: AppText.caption.copyWith(fontWeight: FontWeight.w500, color: AppColors.gray700)),
         const SizedBox(height: 8),
         Pressable(
           onTap: onTap,
@@ -149,18 +149,18 @@ class PickerField extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: AppColors.gray600),
+                AppIcon(icon, size: 20, color: AppColors.gray600),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     value ?? placeholder,
                     style: AppText.body.copyWith(
-                      fontWeight: value == null ? FontWeight.w500 : FontWeight.w700,
+                      fontWeight: value == null ? FontWeight.w400 : FontWeight.w500,
                       color: value == null ? AppColors.gray400 : AppColors.ink,
                     ),
                   ),
                 ),
-                const Icon(PhosphorIconsRegular.caretDown, size: 18, color: AppColors.gray600),
+                const AppIcon(AppIcons.caretDown, size: 18, color: AppColors.gray600),
               ],
             ),
           ),

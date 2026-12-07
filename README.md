@@ -19,7 +19,7 @@ Comsats Hero ensures a streamlined experience for managing academic papers, maki
 1. Install Flutter (stable).
 2. **Satoshi font** (not in the repo: its license doesn't allow redistributing the files).
    Download it free from [fontshare.com/fonts/satoshi](https://www.fontshare.com/fonts/satoshi) and copy
-   `Satoshi-Regular.ttf`, `Satoshi-Medium.ttf`, `Satoshi-Bold.ttf` and `Satoshi-Black.ttf`
+   `Satoshi-Light.ttf`, `Satoshi-Regular.ttf` and `Satoshi-Medium.ttf`
    (from `Fonts/WEB/fonts`) into `assets/fonts/`.
 3. **Firebase keys**: put the project's `.env` file in the repo root (ask the owner; it's gitignored).
 4. `flutter pub get`

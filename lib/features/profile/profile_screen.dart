@@ -3,6 +3,7 @@ import '../../core/theme/app_icons.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
+import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models.dart';
@@ -91,11 +92,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             children: [
                               Text(me.rollNumber ?? 'Add roll number',
                                   style: AppText.bodySecondary.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.6,
                                       color: me.rollNumber == null ? AppColors.blue : AppColors.gray600)),
                               const SizedBox(width: 6),
-                              const Icon(PhosphorIconsBold.pencilSimple, size: 15, color: AppColors.blue),
+                              const AppIcon(AppIcons.pencilSimple, size: 15, color: AppColors.blue),
                             ],
                           ),
                         ),
@@ -112,18 +111,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _Stat(
                         value: uploads == null ? '–' : '${uploads.length}',
                         label: 'Uploaded',
-                        icon: PhosphorIconsDuotone.uploadSimple),
+                        icon: AppIcons.uploadSimple),
                     const SizedBox(width: 10),
                     _Stat(
                         value: verified == null ? '–' : '$verified',
                         label: 'Verified',
-                        icon: PhosphorIconsDuotone.sealCheck,
-                        color: AppColors.green),
+                        icon: AppIcons.sealCheck),
                     const SizedBox(width: 10),
                     _Stat(
                         value: level.name,
                         label: 'Hero level',
-                        icon: PhosphorIconsDuotone.lightning,
+                        icon: AppIcons.lightning,
                         color: AppColors.purple,
                         small: true),
                   ],
@@ -131,24 +129,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               SectionLabel('My uploads',
                   trailing: pending != null && pending > 0
-                      ? Tag('$pending in review', fg: AppColors.yellow, bg: AppColors.yellowSoft)
+                      ? Tag('$pending in review', fg: AppColors.ink, bg: AppColors.yellow)
                       : null),
               if (snap.hasError)
                 const EmptyState(
-                    icon: PhosphorIconsDuotone.wifiSlash,
+                    icon: AppIcons.wifiSlash,
                     title: 'Couldn’t load uploads',
                     message: 'Check your connection.')
               else if (uploads == null)
                 const SkeletonList(count: 3)
               else if (uploads.isEmpty)
                 EmptyState(
-                  icon: PhosphorIconsDuotone.uploadSimple,
+                  icon: AppIcons.uploadSimple,
                   title: 'Nothing uploaded yet',
-                  message: 'Got an old paper on your phone? Share it and earn your first save.',
-                  action: TextButton.icon(
+                  message: 'Share a paper to earn your first save.',
+                  action: AppButton.secondary(
+                    label: 'Upload a paper',
+                    icon: AppIcons.plus,
+                    expand: false,
                     onPressed: () => HomeShell.of(context).openUpload(),
-                    icon: const Icon(PhosphorIconsBold.plus),
-                    label: const Text('Upload a paper'),
                   ),
                 )
               else
@@ -166,7 +165,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       future: _isAdmin,
                       builder: (_, s) => s.data == true
                           ? _SettingsRow(
-                              icon: PhosphorIconsDuotone.shieldCheck,
+                              icon: AppIcons.shieldCheck,
                               label: 'Admin review',
                               trailing: StreamBuilder<List<Paper>>(
                                 stream: context.services.papers.reviewQueue(),
@@ -180,7 +179,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           : const SizedBox(),
                     ),
                     _SettingsRow(
-                      icon: PhosphorIconsDuotone.identificationBadge,
+                      icon: AppIcons.identificationBadge,
                       label: 'Roll number',
                       onTap: () async {
                         await Navigator.of(context)
@@ -189,7 +188,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       },
                     ),
                     _SettingsRow(
-                      icon: PhosphorIconsDuotone.signOut,
+                      icon: AppIcons.signOut,
                       label: 'Sign out',
                       danger: true,
                       onTap: _signOut,
@@ -197,8 +196,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              Center(child: Text('Comsats Hero · made by students, for students', style: AppText.caption)),
             ],
           );
         },
@@ -209,7 +206,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 class _Stat extends StatelessWidget {
   final String value, label;
-  final IconData icon;
+  final AppIconData icon;
   final Color color;
   final bool small;
   const _Stat(
@@ -222,8 +219,14 @@ class _Stat extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(height: 10),
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
+                child: AppIcon(icon, color: AppColors.white, size: 18),
+              ),
+              const SizedBox(height: 12),
               Text(value,
                   style: AppText.number.copyWith(fontSize: small ? 19 : 26),
                   maxLines: 1,
@@ -256,17 +259,9 @@ class _UploadTile extends StatelessWidget {
             width: double.infinity,
             margin: const EdgeInsets.only(top: 6),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(color: AppColors.redSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
-            child: Row(
-              children: [
-                const Icon(PhosphorIconsFill.chatCircleText, color: AppColors.red, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(paper.rejectReason!,
-                      style: AppText.caption.copyWith(color: AppColors.red, fontWeight: FontWeight.w600)),
-                ),
-              ],
-            ),
+            decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(AppRadius.md)),
+            child: Text(paper.rejectReason!,
+                style: AppText.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w500)),
           ),
       ],
     );
@@ -274,7 +269,7 @@ class _UploadTile extends StatelessWidget {
 }
 
 class _SettingsRow extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final String label;
   final Widget? trailing;
   final VoidCallback onTap;
@@ -293,11 +288,17 @@ class _SettingsRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Icon(icon, color: danger ? AppColors.red : AppColors.purple, size: 22),
+            Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: danger ? AppColors.red : AppColors.blue, borderRadius: BorderRadius.circular(10)),
+              child: AppIcon(icon, color: AppColors.white, size: 18),
+            ),
             const SizedBox(width: 14),
             Expanded(child: Text(label, style: AppText.subtitle.copyWith(color: color))),
             if (trailing != null) ...[trailing!, const SizedBox(width: 8)],
-            if (!danger) const Icon(PhosphorIconsBold.caretRight, size: 16, color: AppColors.gray400),
+            if (!danger) const AppIcon(AppIcons.caretRight, size: 16, color: AppColors.gray400),
           ],
         ),
       ),

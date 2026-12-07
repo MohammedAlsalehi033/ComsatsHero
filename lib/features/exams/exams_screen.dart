@@ -14,7 +14,7 @@ import '../shell/home_shell.dart';
 
 const _sectionKey = 'examSection';
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const _days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 class ExamsScreen extends StatefulWidget {
   const ExamsScreen({super.key});
@@ -58,7 +58,7 @@ class _ExamsScreenState extends State<ExamsScreen> {
     final lines = t.exams.map((e) => '• ${e.course}: ${e.dateText}, ${e.timeText}, room ${e.room}').join('\n');
     final text = 'Exam timetable for ${t.section}\n$lines\n\nvia Comsats Hero';
     context.services.device.share(text);
-    showToast(context, 'Share sheet opened', icon: PhosphorIconsFill.shareNetwork);
+    showToast(context, 'Share sheet opened', icon: AppIcons.shareNetwork);
   }
 
   @override
@@ -76,7 +76,7 @@ class _ExamsScreenState extends State<ExamsScreen> {
                 children: [
                   Expanded(child: Text('Exams', style: AppText.headline)),
                   if (t != null && t.exams.isNotEmpty)
-                    AppIconButton(icon: PhosphorIconsBold.shareNetwork, label: 'Share timetable', onPressed: () => _share(t)),
+                    AppIconButton(icon: AppIcons.shareNetwork, label: 'Share timetable', onPressed: () => _share(t)),
                 ],
               ),
               const SizedBox(height: 14),
@@ -91,12 +91,12 @@ class _ExamsScreenState extends State<ExamsScreen> {
                       decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(AppRadius.pill)),
                       child: Row(
                         children: [
-                          const Icon(PhosphorIconsFill.usersThree, color: AppColors.white, size: 18),
+                          const AppIcon(AppIcons.usersThree, color: AppColors.white, size: 18),
                           const SizedBox(width: 8),
                           Text(_section == null ? 'Choose section' : 'Section $_section',
                               style: AppText.label.copyWith(color: AppColors.white, fontSize: 14)),
                           const SizedBox(width: 6),
-                          const Icon(PhosphorIconsBold.caretDown, color: AppColors.white, size: 14),
+                          const AppIcon(AppIcons.caretDown, color: AppColors.white, size: 14),
                         ],
                       ),
                     ),
@@ -111,22 +111,22 @@ class _ExamsScreenState extends State<ExamsScreen> {
                 const SkeletonList(count: 3)
               else if (_section == null)
                 EmptyState(
-                  icon: PhosphorIconsDuotone.calendarDots,
+                  icon: AppIcons.calendarDots,
                   title: 'Which section are you in?',
-                  message: 'Pick it once and we’ll remember it. Your exams show up here.',
+                  message: 'We’ll remember it for next time.',
                   action: AppButton(
-                      label: 'Choose section', icon: PhosphorIconsBold.usersThree, expand: false, onPressed: _pickSection),
+                      label: 'Choose section', icon: AppIcons.usersThree, expand: false, onPressed: _pickSection),
                 )
               else if (snap.hasError)
                 const EmptyState(
-                    icon: PhosphorIconsDuotone.wifiSlash, title: 'Couldn’t load the timetable', message: 'Check your connection.')
+                    icon: AppIcons.wifiSlash, title: 'Couldn’t load the timetable', message: 'Check your connection.')
               else if (t == null)
                 Column(children: const [Skeleton(height: 190, radius: AppRadius.xl), SizedBox(height: 16), SkeletonList(count: 3)])
               else if (t.exams.isEmpty)
                 const EmptyState(
-                  icon: PhosphorIconsDuotone.confetti,
+                  icon: AppIcons.calendarCheck,
                   title: 'No exams listed',
-                  message: 'Nothing scheduled for this section yet. Check back when the timetable is out.',
+                  message: 'Check back when the timetable is out.',
                 )
               else
                 ..._timeline(t.exams),
@@ -195,9 +195,8 @@ class _NextExamCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: AppGradients.brand,
+        color: AppColors.purple,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: AppShadows.brandGlow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,15 +204,15 @@ class _NextExamCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(color: AppColors.yellowBright, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: AppColors.yellow, borderRadius: BorderRadius.circular(AppRadius.pill)),
                 child: Text(
-                  exam.date == null ? 'NEXT UP' : _countdown(exam.date!, today).toUpperCase(),
-                  style: AppText.overline.copyWith(color: AppColors.ink, letterSpacing: 1.2),
+                  exam.date == null ? 'Next up' : _countdown(exam.date!, today),
+                  style: AppText.caption.copyWith(color: AppColors.ink, fontWeight: FontWeight.w500),
                 ),
               ),
               const Spacer(),
-              Icon(PhosphorIconsDuotone.timer, color: AppColors.white.withValues(alpha: 0.85)),
+              AppIcon(AppIcons.timer, color: AppColors.white.withValues(alpha: 0.85)),
             ],
           ),
           const SizedBox(height: 14),
@@ -233,11 +232,11 @@ class _NextExamCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(PhosphorIconsBold.files, color: AppColors.white, size: 18),
+                const AppIcon(AppIcons.files, color: AppColors.white, size: 18),
                 const SizedBox(width: 8),
                 Text('Practice with past papers', style: AppText.label.copyWith(color: AppColors.white, fontSize: 14)),
                 const SizedBox(width: 4),
-                const Icon(PhosphorIconsBold.arrowRight, color: AppColors.white, size: 16),
+                const AppIcon(AppIcons.arrowRight, color: AppColors.white, size: 16),
               ],
             ),
           ),
@@ -266,14 +265,15 @@ class _ExamRow extends StatelessWidget {
             Container(
               width: 56,
               height: 60,
-              decoration: BoxDecoration(gradient: AppGradients.brandSoft, borderRadius: BorderRadius.circular(14)),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: AppColors.blue, borderRadius: BorderRadius.circular(14)),
               child: d == null
-                  ? const Icon(PhosphorIconsDuotone.calendarBlank, color: AppColors.purple)
+                  ? const AppIcon(AppIcons.calendarBlank, color: AppColors.white)
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(_days[d.weekday - 1], style: AppText.overline.copyWith(fontSize: 10, color: AppColors.purple)),
-                        Text('${d.day}', style: AppText.number.copyWith(fontSize: 22, color: AppColors.purple)),
+                        Text(_days[d.weekday - 1], style: AppText.caption.copyWith(fontSize: 11, color: AppColors.white.withValues(alpha: 0.8))),
+                        Text('${d.day}', style: AppText.number.copyWith(fontSize: 22, color: AppColors.white)),
                       ],
                     ),
             ),
@@ -288,9 +288,9 @@ class _ExamRow extends StatelessWidget {
                     spacing: 12,
                     runSpacing: 4,
                     children: [
-                      _meta(PhosphorIconsRegular.clock, exam.timeText),
-                      _meta(PhosphorIconsRegular.mapPin, 'Room ${exam.room}'),
-                      if (d == null && exam.dateText.isNotEmpty) _meta(PhosphorIconsRegular.calendarBlank, exam.dateText),
+                      _meta(AppIcons.clock, exam.timeText),
+                      _meta(AppIcons.mapPin, 'Room ${exam.room}'),
+                      if (d == null && exam.dateText.isNotEmpty) _meta(AppIcons.calendarBlank, exam.dateText),
                     ],
                   ),
                 ],
@@ -302,8 +302,8 @@ class _ExamRow extends StatelessWidget {
     );
   }
 
-  Widget _meta(IconData icon, String text) => Row(
+  Widget _meta(AppIconData icon, String text) => Row(
         mainAxisSize: MainAxisSize.min,
-        children: [Icon(icon, size: 14, color: AppColors.gray600), const SizedBox(width: 4), Text(text, style: AppText.caption)],
+        children: [AppIcon(icon, size: 14, color: AppColors.gray600), const SizedBox(width: 4), Text(text, style: AppText.caption)],
       );
 }

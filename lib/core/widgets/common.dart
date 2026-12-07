@@ -28,7 +28,6 @@ class HeroLogo extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppGradients.brand,
         borderRadius: BorderRadius.circular(size * 0.32),
-        boxShadow: size >= 56 ? AppShadows.brandGlow : null,
       ),
       child: SvgPicture.string(_svg, semanticsLabel: 'Comsats Hero'),
     );
@@ -78,10 +77,10 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 26, bottom: 12),
+        padding: const EdgeInsets.only(top: 28, bottom: 12),
         child: Row(
           children: [
-            Expanded(child: Text(text.toUpperCase(), style: AppText.overline)),
+            Expanded(child: Text(text, style: AppText.section)),
             if (trailing != null) trailing!,
           ],
         ),
@@ -101,8 +100,8 @@ class UserAvatar extends StatelessWidget {
         user.initials,
         style: AppText.label.copyWith(
           fontSize: size * 0.36,
-          letterSpacing: -0.3,
-          color: onBrand ? AppColors.purple : AppColors.blue,
+          letterSpacing: -0.4,
+          color: onBrand ? AppColors.blue : AppColors.white,
         ),
       ),
     );
@@ -112,8 +111,7 @@ class UserAvatar extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: onBrand ? null : AppGradients.brandSoft,
-        color: onBrand ? AppColors.white : null,
+        color: onBrand ? AppColors.white : AppColors.blue,
       ),
       child: user.photoUrl == null
           ? fallback
@@ -122,39 +120,32 @@ class UserAvatar extends StatelessWidget {
   }
 }
 
-/// Small rounded label: paper type, status, counts.
+/// Small solid label, text only: paper type, status, counts.
 class Tag extends StatelessWidget {
   final String text;
   final Color fg;
   final Color bg;
-  final IconData? icon;
-  const Tag(this.text, {super.key, required this.fg, required this.bg, this.icon});
+  const Tag(this.text, {super.key, required this.fg, required this.bg});
 
   factory Tag.status(PaperStatus s) => switch (s) {
-        PaperStatus.verified => Tag('Verified', fg: AppColors.green, bg: AppColors.greenSoft, icon: PhosphorIconsFill.sealCheck),
-        PaperStatus.pending => Tag('In review', fg: AppColors.yellow, bg: AppColors.yellowSoft, icon: PhosphorIconsFill.hourglassMedium),
-        PaperStatus.rejected => Tag('Not accepted', fg: AppColors.red, bg: AppColors.redSoft, icon: PhosphorIconsFill.xCircle),
+        PaperStatus.verified => const Tag('Verified', fg: AppColors.ink, bg: AppColors.green),
+        PaperStatus.pending => const Tag('In review', fg: AppColors.ink, bg: AppColors.yellow),
+        PaperStatus.rejected => const Tag('Not accepted', fg: AppColors.white, bg: AppColors.red),
       };
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 4)],
-            Text(text, style: AppText.caption.copyWith(color: fg, fontWeight: FontWeight.w700, letterSpacing: 0.2)),
-          ],
-        ),
+        child: Text(text, style: AppText.caption.copyWith(color: fg, fontWeight: FontWeight.w500)),
       );
 }
 
-/// Colour per exam type, so lists scan quickly.
+/// Colour per exam type, so lists scan quickly: (text, fill).
 (Color fg, Color bg) typeColors(String type) => switch (type.toLowerCase()) {
-      'final' || 'terminal' => (AppColors.purple, AppColors.purpleSoft),
-      'mid' || 'midterm' => (AppColors.blue, AppColors.blueSoft),
-      _ => (AppColors.green, AppColors.greenSoft),
+      'final' || 'terminal' => (AppColors.white, AppColors.purple),
+      'mid' || 'midterm' => (AppColors.white, AppColors.blue),
+      _ => (AppColors.white, AppColors.ink),
     };
 
 /// Single-select pill chips with an animated selection.
@@ -183,8 +174,7 @@ class ChoicePills extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: o == selected ? AppGradients.brand : null,
-                color: o == selected ? null : AppColors.white,
+                color: o == selected ? AppColors.blue : AppColors.white,
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 border: Border.all(color: o == selected ? Colors.transparent : AppColors.gray200),
               ),
@@ -203,7 +193,7 @@ class ChoicePills extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final String title;
   final String message;
   final Widget? action;
@@ -217,8 +207,9 @@ class EmptyState extends StatelessWidget {
             Container(
               width: 76,
               height: 76,
-              decoration: const BoxDecoration(gradient: AppGradients.brandSoft, shape: BoxShape.circle),
-              child: Icon(icon, size: 34, color: AppColors.purple),
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: AppColors.blue, shape: BoxShape.circle),
+              child: AppIcon(icon, size: 32, color: AppColors.white),
             ),
             const SizedBox(height: 18),
             Text(title, style: AppText.title, textAlign: TextAlign.center),
@@ -306,14 +297,14 @@ class EntranceAnimation extends StatelessWidget {
 }
 
 /// Floating message with an icon. Use for confirmations and errors.
-void showToast(BuildContext context, String message, {IconData? icon, bool error = false}) {
+void showToast(BuildContext context, String message, {AppIconData? icon, bool error = false}) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(SnackBar(
     content: Row(
       children: [
-        Icon(icon ?? (error ? PhosphorIconsFill.warningCircle : PhosphorIconsFill.checkCircle),
-            color: error ? const Color(0xFFFF8A8E) : const Color(0xFF7BE0AE), size: 22),
+        AppIcon(icon ?? (error ? AppIcons.warningCircle : AppIcons.checkCircle),
+            color: error ? AppColors.red : AppColors.green, size: 22),
         const SizedBox(width: 12),
         Expanded(child: Text(message)),
       ],

@@ -12,8 +12,6 @@ class AppColors {
   static const blue = Color(0xFF115EA6);
   static const indigo = Color(0xFF2B4795); // middle stop of the brand gradient
   static const purple = Color(0xFF4B2980);
-  static const blueSoft = Color(0xFFE7F0FA);
-  static const purpleSoft = Color(0xFFEFEAF7);
 
   // Neutrals
   static const ink = Color(0xFF1E1E1E); // primary text, dark surfaces
@@ -27,14 +25,10 @@ class AppColors {
   static const gray200 = Color(0xFFE6E5EC); // borders
   static const gray100 = Color(0xFFF0EFF5);
 
-  // Semantic: a strong tone for text/icons and a soft tone for fills.
-  static const green = Color(0xFF16794C);
-  static const greenSoft = Color(0xFFDDF5E8);
-  static const red = Color(0xFFC62F35);
-  static const redSoft = Color(0xFFFDE5E6);
-  static const yellow = Color(0xFF8A5A00);
-  static const yellowSoft = Color(0xFFFFF1CC);
-  static const yellowBright = Color(0xFFFFC23D); // stars, crowns, confetti
+  // Semantic. Solid fills only: white text on red, ink text on green/yellow.
+  static const red = Color(0xFFFF565A);
+  static const green = Color(0xFF52E577);
+  static const yellow = Color(0xFFFFF428);
 }
 
 class AppGradients {
@@ -46,19 +40,6 @@ class AppGradients {
     end: Alignment.centerRight,
     colors: [AppColors.blue, AppColors.indigo, AppColors.purple],
     stops: [0.0, 0.49, 1.0],
-  );
-
-  /// Same hues, lighter: for tinted backgrounds behind brand content.
-  static const brandSoft = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [AppColors.blueSoft, AppColors.purpleSoft],
-  );
-
-  static const gold = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFFFD66B), Color(0xFFF5A524)],
   );
 }
 
@@ -86,8 +67,5 @@ class AppShadows {
   AppShadows._();
   static const card = [
     BoxShadow(color: Color(0x0F1E1E3C), blurRadius: 18, offset: Offset(0, 6)),
-  ];
-  static const brandGlow = [
-    BoxShadow(color: Color(0x404B2980), blurRadius: 22, offset: Offset(0, 10)),
   ];
 }

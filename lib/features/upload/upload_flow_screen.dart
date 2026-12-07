@@ -113,7 +113,7 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
                 leading: Padding(
                   padding: const EdgeInsets.only(left: 12),
                   child: AppIconButton(
-                    icon: _step == 0 ? PhosphorIconsBold.x : PhosphorIconsBold.arrowLeft,
+                    icon: _step == 0 ? AppIcons.x : AppIcons.arrowLeft,
                     label: _step == 0 ? 'Close' : 'Back',
                     onPressed: () => _step == 0 ? Navigator.pop(context) : _go(_step - 1),
                   ),
@@ -121,7 +121,7 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
                 title: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('STEP ${_step + 1} OF 3', style: AppText.overline.copyWith(color: AppColors.purple)),
+                    Text('Step ${_step + 1} of 3', style: AppText.caption),
                     const SizedBox(height: 2),
                     Text(titles[_step], style: AppText.title),
                   ],
@@ -143,7 +143,7 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
                                   curve: AppMotion.emphasized,
                                   height: 5,
                                   width: i <= _step ? 400 : 0,
-                                  decoration: const BoxDecoration(gradient: AppGradients.brand),
+                                  color: AppColors.blue,
                                 ),
                               ]),
                             ),
@@ -189,8 +189,8 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                   child: AppButton(
                     label: _step == 2 ? 'Send for review' : 'Continue',
-                    icon: _step == 2 ? PhosphorIconsBold.paperPlaneTilt : null,
-                    trailingIcon: _step == 2 ? null : PhosphorIconsBold.arrowRight,
+                    icon: _step == 2 ? AppIcons.paperPlaneTilt : null,
+                    trailingIcon: _step == 2 ? null : AppIcons.arrowRight,
                     loading: _submitting,
                     onPressed: !_canContinue
                         ? null
@@ -222,9 +222,8 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
           children: [
             Expanded(
               child: _SourceTile(
-                icon: PhosphorIconsDuotone.scan,
+                icon: AppIcons.scan,
                 label: 'Scan pages',
-                hint: 'Camera, auto-crop',
                 primary: true,
                 onTap: () => _add(d.scanPages),
               ),
@@ -232,9 +231,8 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: _SourceTile(
-                icon: PhosphorIconsDuotone.folderOpen,
+                icon: AppIcons.folderOpen,
                 label: 'Choose files',
-                hint: 'Photos or one PDF',
                 onTap: () => _add(d.pickFiles),
               ),
             ),
@@ -243,16 +241,16 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
         const SizedBox(height: 22),
         if (_pages.isEmpty)
           const EmptyState(
-            icon: PhosphorIconsDuotone.images,
+            icon: AppIcons.images,
             title: 'No pages yet',
-            message: 'Scan each page of the paper, or pick photos. We merge them into one PDF, in order.',
+            message: 'Scan or pick photos. We merge them into one PDF.',
           )
         else ...[
           Row(
             children: [
               Expanded(child: Text('${_pages.length} page${_pages.length == 1 ? '' : 's'}', style: AppText.title)),
               Text('${mb.toStringAsFixed(1)} of 5 MB',
-                  style: AppText.caption.copyWith(color: over ? AppColors.red : AppColors.gray600, fontWeight: FontWeight.w700)),
+                  style: AppText.caption.copyWith(color: over ? AppColors.red : AppColors.gray600, fontWeight: FontWeight.w500)),
             ],
           ),
           const SizedBox(height: 10),
@@ -266,13 +264,13 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
                 value: v,
                 minHeight: 7,
                 backgroundColor: AppColors.gray200,
-                color: over ? AppColors.red : (v > 0.8 ? AppColors.yellowBright : AppColors.blue),
+                color: over ? AppColors.red : (v > 0.8 ? AppColors.yellow : AppColors.blue),
               ),
             ),
           ),
           if (_pagesProblem != null) ...[
             const SizedBox(height: 12),
-            _Notice(icon: PhosphorIconsFill.warningCircle, text: _pagesProblem!, fg: AppColors.red, bg: AppColors.redSoft),
+            _Notice(icon: AppIcons.warningCircle, text: _pagesProblem!, fg: AppColors.white, bg: AppColors.red),
           ],
           const SizedBox(height: 16),
           GridView.builder(
@@ -308,7 +306,7 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                      child: Text('${i + 1}', style: AppText.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w800)),
+                      child: Text('${i + 1}', style: AppText.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w500)),
                     ),
                   ),
                   Positioned(
@@ -326,7 +324,7 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.background, width: 2.5),
                         ),
-                        child: const Icon(PhosphorIconsBold.x, color: AppColors.white, size: 14),
+                        child: const AppIcon(AppIcons.x, color: AppColors.white, size: 14),
                       ),
                     ),
                   ),
@@ -359,11 +357,11 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
           },
         ),
         const SizedBox(height: 22),
-        Text('Year', style: AppText.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.gray700)),
+        Text('Year', style: AppText.caption.copyWith(fontWeight: FontWeight.w500, color: AppColors.gray700)),
         const SizedBox(height: 8),
         ChoicePills(options: c.years, selected: _year, onSelected: (v) => setState(() => _year = v), scroll: false),
         const SizedBox(height: 14),
-        Text('Type', style: AppText.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.gray700)),
+        Text('Type', style: AppText.caption.copyWith(fontWeight: FontWeight.w500, color: AppColors.gray700)),
         const SizedBox(height: 8),
         ChoicePills(options: c.types, selected: _type, onSelected: (v) => setState(() => _type = v), scroll: false),
       ],
@@ -401,25 +399,30 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
         if (_duplicates > 0) ...[
           const SizedBox(height: 14),
           _Notice(
-            icon: PhosphorIconsFill.copy,
-            fg: AppColors.yellow,
-            bg: AppColors.yellowSoft,
+            icon: AppIcons.copy,
+            fg: AppColors.ink,
+            bg: AppColors.yellow,
             text: '$_duplicates verified paper${_duplicates == 1 ? '' : 's'} already match${_duplicates == 1 ? 'es' : ''} this. '
                 'Only send yours if it’s a different section’s paper.',
           ),
         ],
         const SizedBox(height: 14),
         AppCard(
-          gradient: AppGradients.brandSoft,
           child: Row(
             children: [
-              const Icon(PhosphorIconsDuotone.lightning, color: AppColors.purple, size: 30),
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppColors.purple, borderRadius: BorderRadius.circular(12)),
+                child: const AppIcon(AppIcons.lightning, color: AppColors.white, size: 20),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text.rich(
                   TextSpan(style: AppText.bodySecondary.copyWith(color: AppColors.gray700), children: [
                     const TextSpan(text: 'An admin checks it first. Once verified you earn '),
-                    const TextSpan(text: '+1 save', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.purple)),
+                    const TextSpan(text: '+1 save', style: TextStyle(fontWeight: FontWeight.w500, color: AppColors.purple)),
                     TextSpan(text: level.next == null ? '.' : ' toward ${HeroLevel.of(level.next!).name}.'),
                   ]),
                 ),
@@ -449,16 +452,16 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
                 child: Container(
                   width: 104,
                   height: 104,
+                  alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    gradient: AppGradients.brand,
+                    color: AppColors.blue,
                     shape: BoxShape.circle,
-                    boxShadow: AppShadows.brandGlow,
                   ),
-                  child: const Icon(PhosphorIconsBold.paperPlaneTilt, color: AppColors.white, size: 46),
+                  child: const AppIcon(AppIcons.paperPlaneTilt, color: AppColors.white, size: 46),
                 ),
               ),
               const SizedBox(height: 28),
-              const EntranceAnimation(index: 2, child: Text('Sent for review!', style: AppText.display, textAlign: TextAlign.center)),
+              const EntranceAnimation(index: 2, child: Text('Sent for review', style: AppText.display, textAlign: TextAlign.center)),
               const SizedBox(height: 12),
               EntranceAnimation(
                 index: 3,
@@ -471,7 +474,7 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
               const Spacer(),
               EntranceAnimation(
                 index: 4,
-                child: AppButton(label: 'Upload another', icon: PhosphorIconsBold.plus, onPressed: _restart),
+                child: AppButton(label: 'Upload another', icon: AppIcons.plus, onPressed: _restart),
               ),
               const SizedBox(height: 8),
               AppButton(label: 'Done', variant: ButtonVariant.ghost, height: 48, onPressed: () => Navigator.pop(context)),
@@ -485,12 +488,11 @@ class _UploadFlowScreenState extends State<UploadFlowScreen> {
 }
 
 class _SourceTile extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final String label;
-  final String hint;
   final bool primary;
   final VoidCallback onTap;
-  const _SourceTile({required this.icon, required this.label, required this.hint, required this.onTap, this.primary = false});
+  const _SourceTile({required this.icon, required this.label, required this.onTap, this.primary = false});
 
   @override
   Widget build(BuildContext context) {
@@ -499,22 +501,28 @@ class _SourceTile extends StatelessWidget {
       onTap: onTap,
       semanticLabel: label,
       child: Container(
-        height: 132,
+        height: 120,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: primary ? AppGradients.brand : null,
-          color: primary ? null : AppColors.white,
+          color: primary ? AppColors.blue : AppColors.white,
           border: primary ? null : Border.all(color: AppColors.gray200),
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          boxShadow: primary ? AppShadows.brandGlow : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 32, color: primary ? AppColors.white : AppColors.purple),
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: primary ? AppColors.white.withValues(alpha: 0.16) : AppColors.purple,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: AppIcon(icon, size: 22, color: AppColors.white),
+            ),
             const Spacer(),
             Text(label, style: AppText.subtitle.copyWith(color: fg)),
-            Text(hint, style: AppText.caption.copyWith(color: primary ? AppColors.white.withValues(alpha: 0.8) : AppColors.gray600)),
           ],
         ),
       ),
@@ -523,7 +531,7 @@ class _SourceTile extends StatelessWidget {
 }
 
 class _Notice extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final String text;
   final Color fg, bg;
   const _Notice({required this.icon, required this.text, required this.fg, required this.bg});
@@ -535,9 +543,9 @@ class _Notice extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: fg, size: 20),
+            AppIcon(icon, color: fg, size: 20),
             const SizedBox(width: 10),
-            Expanded(child: Text(text, style: AppText.bodySecondary.copyWith(color: fg, fontWeight: FontWeight.w600))),
+            Expanded(child: Text(text, style: AppText.bodySecondary.copyWith(color: fg, fontWeight: FontWeight.w500))),
           ],
         ),
       );

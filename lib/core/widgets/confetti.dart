@@ -23,7 +23,7 @@ class _Piece {
         speed = 420 + r.nextDouble() * 420,
         spin = (r.nextDouble() - 0.5) * 14,
         size = 6 + r.nextDouble() * 6,
-        color = const [AppColors.blue, AppColors.purple, AppColors.yellowBright, Color(0xFF6AA8E8), Color(0xFF9B7BD1)][r.nextInt(5)],
+        color = const [AppColors.blue, AppColors.purple, AppColors.yellow, AppColors.green, AppColors.red][r.nextInt(5)],
         circle = r.nextBool();
 }
 

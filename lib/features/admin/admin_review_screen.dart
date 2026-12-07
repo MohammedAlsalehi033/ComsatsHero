@@ -91,7 +91,7 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(PhosphorIconsDuotone.prohibit, color: AppColors.red, size: 36),
+        icon: const AppIcon(AppIcons.prohibit, color: AppColors.red, size: 36),
         title: Text('Block ${_paper.uploaderName ?? 'this user'}?'),
         content: const Text('They can’t upload any more, this paper is deleted and their saves reset to 0.'),
         actions: [
@@ -119,7 +119,7 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
         leadingWidth: 60,
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
-          child: AppIconButton(icon: PhosphorIconsBold.arrowLeft, label: 'Back', onPressed: () => Navigator.pop(context)),
+          child: AppIconButton(icon: AppIcons.arrowLeft, label: 'Back', onPressed: () => Navigator.pop(context)),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,7 +129,7 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
           ],
         ),
         actions: [
-          AppIconButton(icon: PhosphorIconsBold.prohibit, label: 'Block uploader', color: AppColors.red, onPressed: _busy == null ? _block : null),
+          AppIconButton(icon: AppIcons.prohibit, label: 'Block uploader', color: AppColors.red, onPressed: _busy == null ? _block : null),
           const SizedBox(width: 12),
         ],
       ),
@@ -160,7 +160,7 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
                 padding: const EdgeInsets.only(top: 6),
                 child: AppButton.secondary(
                   label: 'Save changes',
-                  icon: PhosphorIconsBold.floppyDisk,
+                  icon: AppIcons.floppyDisk,
                   loading: _busy == 'save',
                   onPressed: _busy == null ? _saveDetails : null,
                   height: 50,
@@ -176,15 +176,14 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SectionLabel('Possible duplicates'),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: AppColors.yellowSoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                  SizedBox(
+                    width: double.infinity,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           '${list.length} paper${list.length == 1 ? '' : 's'} with the same subject, year and type.',
-                          style: AppText.bodySecondary.copyWith(color: AppColors.yellow, fontWeight: FontWeight.w700),
+                          style: AppText.bodySecondary,
                         ),
                         const SizedBox(height: 10),
                         for (final p in list)
@@ -209,7 +208,7 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
               Expanded(
                 child: AppButton.secondary(
                   label: 'Reject',
-                  icon: PhosphorIconsBold.x,
+                  icon: AppIcons.x,
                   loading: _busy == 'reject',
                   onPressed: _busy == null ? _reject : null,
                 ),
@@ -218,7 +217,7 @@ class _AdminReviewScreenState extends State<AdminReviewScreen> {
               Expanded(
                 child: AppButton(
                   label: 'Approve',
-                  icon: PhosphorIconsBold.check,
+                  icon: AppIcons.check,
                   loading: _busy == 'approve',
                   onPressed: _busy == null
                       ? () => _run('approve', () async {
