@@ -114,14 +114,7 @@ class _PapersScreenState extends State<PapersScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Hey ${user?.firstName ?? 'there'}', style: AppText.bodySecondary),
-                            const SizedBox(height: 2),
-                            Text('Find a paper', style: AppText.headline),
-                          ],
-                        ),
+                        child: Text('Find a paper', style: AppText.headline),
                       ),
                       if (user != null)
                         Pressable(
@@ -207,7 +200,7 @@ class _SearchBox extends StatelessWidget {
         controller: controller,
         focusNode: focus,
         textInputAction: TextInputAction.search,
-        style: AppText.body.copyWith(fontWeight: FontWeight.w600),
+        style: AppText.body.copyWith(fontWeight: FontWeight.w500),
         decoration: InputDecoration(
           hintText: 'Search a subject, e.g. Linear Algebra',
           filled: false,
@@ -217,7 +210,7 @@ class _SearchBox extends StatelessWidget {
           contentPadding: const EdgeInsets.symmetric(vertical: 17),
           prefixIcon: const Padding(
             padding: EdgeInsets.only(left: 18, right: 10),
-            child: Icon(PhosphorIconsBold.magnifyingGlass, size: 20, color: AppColors.gray600),
+            child: AppIcon(AppIcons.magnifyingGlass, size: 20, color: AppColors.gray600),
           ),
           prefixIconConstraints: const BoxConstraints(minWidth: 0),
           suffixIcon: controller.text.isEmpty
@@ -225,7 +218,7 @@ class _SearchBox extends StatelessWidget {
               : IconButton(
                   tooltip: 'Clear search',
                   onPressed: onClear,
-                  icon: const Icon(PhosphorIconsFill.xCircle, color: AppColors.gray400),
+                  icon: const AppIcon(AppIcons.xCircle, color: AppColors.gray400),
                 ),
         ),
       ),
@@ -276,7 +269,7 @@ class _Home extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(PhosphorIconsRegular.clockCounterClockwise, size: 16, color: AppColors.gray600),
+                        const AppIcon(AppIcons.clockCounterClockwise, size: 16, color: AppColors.gray600),
                         const SizedBox(width: 6),
                         Text(r, style: AppText.label.copyWith(fontSize: 14, color: AppColors.gray700)),
                       ],
@@ -286,19 +279,19 @@ class _Home extends StatelessWidget {
             ],
           ),
         ],
-        SectionLabel('Fresh this week', trailing: const Icon(PhosphorIconsFill.sparkle, size: 16, color: AppColors.yellowBright)),
+        const SectionLabel('Recently added'),
         StreamBuilder<List<Paper>>(
           stream: s.papers.recentlyVerified(),
           builder: (context, snap) {
             if (snap.hasError) {
               return const EmptyState(
-                  icon: PhosphorIconsDuotone.wifiSlash, title: 'Couldn’t load papers', message: 'Check your connection.');
+                  icon: AppIcons.wifiSlash, title: 'Couldn’t load papers', message: 'Check your connection.');
             }
             if (!snap.hasData) return const SkeletonList(count: 3);
             final papers = snap.data!;
             if (papers.isEmpty) {
               return const EmptyState(
-                icon: PhosphorIconsDuotone.files,
+                icon: AppIcons.files,
                 title: 'No papers yet',
                 message: 'Be the first hero: upload a past paper.',
               );
@@ -329,9 +322,8 @@ class _NewsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
       decoration: BoxDecoration(
-        gradient: AppGradients.brand,
+        color: AppColors.blue,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: AppShadows.brandGlow,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,20 +331,20 @@ class _NewsCard extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.white.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(PhosphorIconsFill.megaphoneSimple, color: AppColors.white, size: 20),
+            child: const AppIcon(AppIcons.megaphoneSimple, color: AppColors.white, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ANNOUNCEMENT', style: AppText.overline.copyWith(color: AppColors.white.withValues(alpha: 0.75))),
-                const SizedBox(height: 4),
-                Text(text, style: AppText.body.copyWith(color: AppColors.white, fontWeight: FontWeight.w700, height: 1.4)),
+                const SizedBox(height: 2),
+                Text(text, style: AppText.body.copyWith(color: AppColors.white, fontWeight: FontWeight.w500, height: 1.4)),
                 const SizedBox(height: 10),
                 Pressable(
                   onTap: () => HomeShell.of(context).goTo(HomeTab.exams),
@@ -362,7 +354,7 @@ class _NewsCard extends StatelessWidget {
                     children: [
                       Text('Open timetable', style: AppText.label.copyWith(color: AppColors.white, fontSize: 14)),
                       const SizedBox(width: 4),
-                      const Icon(PhosphorIconsBold.arrowRight, color: AppColors.white, size: 16),
+                      const AppIcon(AppIcons.arrowRight, color: AppColors.white, size: 16),
                     ],
                   ),
                 ),
@@ -372,7 +364,7 @@ class _NewsCard extends StatelessWidget {
           IconButton(
             tooltip: 'Dismiss',
             onPressed: onClose,
-            icon: Icon(PhosphorIconsBold.x, color: AppColors.white.withValues(alpha: 0.8), size: 18),
+            icon: AppIcon(AppIcons.x, color: AppColors.white.withValues(alpha: 0.8), size: 18),
           ),
         ],
       ),
@@ -394,10 +386,10 @@ class _Suggestions extends StatelessWidget {
   Widget build(BuildContext context) {
     if (error != null) {
       return EmptyState(
-        icon: PhosphorIconsDuotone.wifiSlash,
+        icon: AppIcons.wifiSlash,
         title: 'Couldn’t load subjects',
         message: 'Check your connection and try again.',
-        action: AppButton.secondary(label: 'Try again', onPressed: onRetry, expand: false, icon: PhosphorIconsBold.arrowClockwise),
+        action: AppButton.secondary(label: 'Try again', onPressed: onRetry, expand: false, icon: AppIcons.arrowClockwise),
       );
     }
     if (catalog == null) return const Padding(padding: EdgeInsets.only(top: 16), child: SkeletonList(count: 4, itemHeight: 52));
@@ -406,7 +398,7 @@ class _Suggestions extends StatelessWidget {
       ..sort((a, b) => (a.toLowerCase().startsWith(q) ? 0 : 1).compareTo(b.toLowerCase().startsWith(q) ? 0 : 1));
     if (matches.isEmpty) {
       return EmptyState(
-        icon: PhosphorIconsDuotone.magnifyingGlass,
+        icon: AppIcons.magnifyingGlass,
         title: 'No subject called “$query”',
         message: 'Try a shorter word, like “Data” or “Calculus”.',
       );
@@ -426,10 +418,10 @@ class _Suggestions extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
                   child: Row(
                     children: [
-                      const Icon(PhosphorIconsRegular.bookOpenText, size: 20, color: AppColors.purple),
+                      const AppIcon(AppIcons.bookOpenText, size: 20, color: AppColors.blue),
                       const SizedBox(width: 12),
                       Expanded(child: _Highlighted(text: m, query: query)),
-                      const Icon(PhosphorIconsRegular.arrowUpLeft, size: 16, color: AppColors.gray400),
+                      const AppIcon(AppIcons.arrowUpLeft, size: 16, color: AppColors.gray400),
                     ],
                   ),
                 ),
@@ -454,7 +446,7 @@ class _Highlighted extends StatelessWidget {
     if (i < 0) return Text(text, style: base);
     return Text.rich(TextSpan(style: base, children: [
       TextSpan(text: text.substring(0, i)),
-      TextSpan(text: text.substring(i, i + query.length), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+      TextSpan(text: text.substring(i, i + query.length), style: const TextStyle(fontWeight: FontWeight.w500, color: AppColors.ink)),
       TextSpan(text: text.substring(i + query.length)),
     ]));
   }
@@ -513,7 +505,7 @@ class _ResultsState extends State<_Results> {
             const SizedBox(height: 10),
             if (snap.hasError)
               const EmptyState(
-                  icon: PhosphorIconsDuotone.wifiSlash, title: 'Couldn’t load papers', message: 'Check your connection.')
+                  icon: AppIcons.wifiSlash, title: 'Couldn’t load papers', message: 'Check your connection.')
             else if (!snap.hasData)
               const SkeletonList(count: 4)
             else ...[
@@ -522,20 +514,20 @@ class _ResultsState extends State<_Results> {
                 child: Text(
                   '${shown.length} paper${shown.length == 1 ? '' : 's'}',
                   key: ValueKey(shown.length),
-                  style: AppText.overline,
+                  style: AppText.caption,
                 ),
               ),
               const SizedBox(height: 12),
               if (shown.isEmpty)
                 EmptyState(
-                  icon: PhosphorIconsDuotone.ghost,
+                  icon: AppIcons.folderOpen,
                   title: all.isEmpty ? 'No papers here yet' : 'Nothing for this filter',
                   message: all.isEmpty
                       ? 'Have this paper? Upload it and be the first to help.'
                       : 'Try “Any” year or type, or upload this one yourself.',
                   action: AppButton(
                     label: 'Upload a paper',
-                    icon: PhosphorIconsBold.plus,
+                    icon: AppIcons.plus,
                     expand: false,
                     onPressed: () => HomeShell.of(context).openUpload(),
                   ),
@@ -559,7 +551,7 @@ class _ResultsState extends State<_Results> {
 
   Widget _filterRow(String label, List<String> options, String value, ValueChanged<String> onChanged) => Row(
         children: [
-          SizedBox(width: 44, child: Text(label, style: AppText.caption.copyWith(fontWeight: FontWeight.w700))),
+          SizedBox(width: 44, child: Text(label, style: AppText.caption.copyWith(fontWeight: FontWeight.w500))),
           Expanded(child: ChoicePills(options: options, selected: value, onSelected: onChanged)),
         ],
       );

@@ -39,26 +39,13 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     const features = [
-      (PhosphorIconsDuotone.magnifyingGlass, 'Find mids and finals', 'Search by subject, filter by year and type'),
-      (PhosphorIconsDuotone.calendarCheck, 'Your exam timetable', 'Date, time and room for your section'),
-      (PhosphorIconsDuotone.lightning, 'Be someone’s hero', 'Share a paper, save a classmate’s semester'),
+      (AppIcons.magnifyingGlass, 'Find mids and finals'),
+      (AppIcons.calendarCheck, 'Your exam timetable'),
+      (AppIcons.lightning, 'Share a paper, save a classmate'),
     ];
     return Scaffold(
       body: Stack(
         children: [
-          // Soft brand glow behind the top of the screen.
-          Positioned(
-            top: -160,
-            left: -80,
-            right: -80,
-            child: Container(
-              height: 420,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [AppColors.purple.withValues(alpha: 0.18), Colors.transparent]),
-              ),
-            ),
-          ),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, c) => SingleChildScrollView(
@@ -92,23 +79,18 @@ class _SignInScreenState extends State<SignInScreen> {
                               child: Row(
                                 children: [
                                   Container(
-                                    width: 46,
-                                    height: 46,
+                                    width: 44,
+                                    height: 44,
+                                    alignment: Alignment.center,
                                     decoration: BoxDecoration(
-                                      gradient: AppGradients.brandSoft,
+                                      color: AppColors.blue,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Icon(features[i].$1, color: AppColors.purple, size: 24),
+                                    child: AppIcon(features[i].$1, color: AppColors.white, size: 22),
                                   ),
                                   const SizedBox(width: 14),
                                   Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(features[i].$2, style: AppText.subtitle),
-                                        Text(features[i].$3, style: AppText.caption),
-                                      ],
-                                    ),
+                                    child: Text(features[i].$2, style: AppText.subtitle),
                                   ),
                                 ],
                               ),
@@ -120,10 +102,10 @@ class _SignInScreenState extends State<SignInScreen> {
                           index: 7,
                           child: AppButton(
                             label: 'Continue with Google',
-                            variant: ButtonVariant.dark,
+                            variant: ButtonVariant.secondary,
                             loading: _loading,
                             onPressed: _signIn,
-                            icon: PhosphorIconsBold.googleLogo,
+                            icon: AppIcons.googleLogo,
                           ),
                         ),
                         const SizedBox(height: 14),

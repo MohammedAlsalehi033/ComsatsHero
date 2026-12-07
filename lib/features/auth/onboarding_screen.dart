@@ -96,7 +96,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               leading: Padding(
                 padding: const EdgeInsets.only(left: 12),
                 child: AppIconButton(
-                    icon: PhosphorIconsBold.arrowLeft, label: 'Back', onPressed: () => Navigator.pop(context)),
+                    icon: AppIcons.arrowLeft, label: 'Back', onPressed: () => Navigator.pop(context)),
               ),
             )
           : null,
@@ -110,7 +110,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   if (!widget.editing) ...[
                     EntranceAnimation(
                       index: 0,
-                      child: Text('Welcome, $name'.toUpperCase(), style: AppText.overline.copyWith(color: AppColors.purple)),
+                      child: Text('Welcome, $name', style: AppText.body.copyWith(color: AppColors.blue)),
                     ),
                     const SizedBox(height: 10),
                   ],
@@ -122,7 +122,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   EntranceAnimation(
                     index: 2,
                     child: Text(
-                      'It shows next to the papers you share, so classmates know who saved them.',
+                      'Shown next to the papers you share.',
                       style: AppText.body.copyWith(color: AppColors.gray600),
                     ),
                   ),
@@ -134,7 +134,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Session', style: AppText.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.gray700)),
+                        Text('Session', style: AppText.caption.copyWith(fontWeight: FontWeight.w500, color: AppColors.gray700)),
                         const SizedBox(height: 8),
                         _SessionToggle(value: _session, onChanged: (v) => setState(() => _session = v)),
                         const SizedBox(height: 20),
@@ -151,7 +151,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           label: 'Program',
                           value: _program,
                           placeholder: 'e.g. BSE',
-                          icon: PhosphorIconsRegular.graduationCap,
+                          icon: AppIcons.graduationCap,
                           onTap: () async {
                             final p = await showSearchPicker(context,
                                 title: 'Your program', items: programs, selected: _program, hint: 'Search code, e.g. BSE');
@@ -170,7 +170,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   AppButton(
                     label: widget.editing ? 'Save' : 'Save and continue',
-                    trailingIcon: widget.editing ? null : PhosphorIconsBold.arrowRight,
+                    trailingIcon: widget.editing ? null : AppIcons.arrowRight,
                     onPressed: _valid ? _save : null,
                     loading: _saving,
                   ),
@@ -191,22 +191,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         duration: AppMotion.medium,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         decoration: BoxDecoration(
-          gradient: _valid ? AppGradients.brand : AppGradients.brandSoft,
+          color: _valid ? AppColors.blue : AppColors.white,
+          border: Border.all(color: _valid ? AppColors.blue : AppColors.gray200),
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          boxShadow: _valid ? AppShadows.brandGlow : null,
         ),
         child: Row(
           children: [
-            Icon(PhosphorIconsDuotone.identificationBadge, color: _valid ? AppColors.white : AppColors.purple, size: 28),
+            AppIcon(AppIcons.identificationBadge, color: _valid ? AppColors.white : AppColors.gray400, size: 26),
             const SizedBox(width: 14),
             Expanded(
               child: AnimatedDefaultTextStyle(
                 duration: AppMotion.fast,
                 style: AppText.title.copyWith(
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
+                  letterSpacing: -0.4,
                   fontSize: 22,
-                  color: _valid ? AppColors.white : AppColors.purple,
+                  color: _valid ? AppColors.white : AppColors.gray400,
                 ),
                 child: Text(_preview),
               ),
@@ -215,7 +214,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               scale: _valid ? 1 : 0,
               duration: AppMotion.medium,
               curve: AppMotion.spring,
-              child: const Icon(PhosphorIconsFill.checkCircle, color: AppColors.white),
+              child: const AppIcon(AppIcons.checkCircle, color: AppColors.white),
             ),
           ],
         ),
@@ -224,13 +223,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _numberField(String label, TextEditingController c, int len, String hint) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppText.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.gray700)),
+          Text(label, style: AppText.caption.copyWith(fontWeight: FontWeight.w500, color: AppColors.gray700)),
           const SizedBox(height: 8),
           TextField(
             controller: c,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(len)],
-            style: AppText.body.copyWith(fontWeight: FontWeight.w700, letterSpacing: 2),
+            style: AppText.body.copyWith(fontWeight: FontWeight.w500),
             decoration: InputDecoration(hintText: hint),
           ),
         ],
@@ -258,9 +257,8 @@ class _SessionToggle extends StatelessWidget {
               widthFactor: 0.5,
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: AppColors.blue,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
-                  boxShadow: AppShadows.card,
                 ),
               ),
             ),
@@ -275,7 +273,7 @@ class _SessionToggle extends StatelessWidget {
                     child: Center(
                       child: Text(
                         label,
-                        style: AppText.label.copyWith(color: value == code ? AppColors.ink : AppColors.gray600),
+                        style: AppText.label.copyWith(color: value == code ? AppColors.white : AppColors.gray600),
                       ),
                     ),
                   ),

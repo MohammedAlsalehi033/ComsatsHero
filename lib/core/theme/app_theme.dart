@@ -41,7 +41,7 @@ class AppTheme {
         bodyMedium: AppText.bodySecondary,
         bodySmall: AppText.caption,
         labelLarge: AppText.label,
-        labelSmall: AppText.overline,
+        labelSmall: AppText.caption,
       ),
       pageTransitionsTheme: const PageTransitionsTheme(builders: {
         TargetPlatform.android: transitions,

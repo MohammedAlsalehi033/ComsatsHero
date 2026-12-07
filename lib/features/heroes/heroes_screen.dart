@@ -40,13 +40,11 @@ class _HeroesScreenState extends State<HeroesScreen> {
             padding: const EdgeInsets.fromLTRB(AppSpace.page, 16, AppSpace.page, 32),
             children: [
               Text('Heroes', style: AppText.headline),
-              const SizedBox(height: 4),
-              Text('Students who saved the most semesters.', style: AppText.bodySecondary),
               const SizedBox(height: 18),
               if (me != null) EntranceAnimation(index: 0, child: _MyHeroCard(user: me, position: _myPosition)),
               if (snap.hasError)
                 const EmptyState(
-                    icon: PhosphorIconsDuotone.wifiSlash, title: 'Couldn’t load heroes', message: 'Check your connection.')
+                    icon: AppIcons.wifiSlash, title: 'Couldn’t load heroes', message: 'Check your connection.')
               else if (list == null) ...[
                 const SizedBox(height: 24),
                 const Skeleton(height: 200),
@@ -54,7 +52,7 @@ class _HeroesScreenState extends State<HeroesScreen> {
                 const SkeletonList(count: 4, itemHeight: 64),
               ] else if (list.isEmpty)
                 const EmptyState(
-                  icon: PhosphorIconsDuotone.trophy,
+                  icon: AppIcons.trophy,
                   title: 'The podium is empty',
                   message: 'Upload a paper and you could be the first hero.',
                 )
@@ -97,7 +95,6 @@ class _MyHeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppGradients.brand,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: AppShadows.brandGlow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,10 +107,9 @@ class _MyHeroCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('YOU · ${level.name.toUpperCase()}',
-                        style: AppText.overline.copyWith(color: AppColors.white.withValues(alpha: 0.8))),
+                    Text('You · ${level.name}', style: AppText.caption.copyWith(color: AppColors.white.withValues(alpha: 0.8))),
                     const SizedBox(height: 3),
-                    Text('${user.saves} saves', style: AppText.title.copyWith(color: AppColors.white, fontSize: 22, fontWeight: FontWeight.w900)),
+                    Text('${user.saves} saves', style: AppText.title.copyWith(color: AppColors.white, fontSize: 22, fontWeight: FontWeight.w500)),
                   ],
                 ),
               ),
@@ -122,7 +118,7 @@ class _MyHeroCard extends StatelessWidget {
                 builder: (_, s) => Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('RANK', style: AppText.overline.copyWith(color: AppColors.white.withValues(alpha: 0.8))),
+                    Text('Rank', style: AppText.caption.copyWith(color: AppColors.white.withValues(alpha: 0.8))),
                     const SizedBox(height: 3),
                     Text(s.hasData ? '#${s.data}' : '–', style: AppText.number.copyWith(color: AppColors.white)),
                   ],
@@ -141,7 +137,7 @@ class _MyHeroCard extends StatelessWidget {
                 value: v,
                 minHeight: 8,
                 backgroundColor: AppColors.white.withValues(alpha: 0.2),
-                color: AppColors.yellowBright,
+                color: AppColors.yellow,
               ),
             ),
           ),
@@ -153,7 +149,7 @@ class _MyHeroCard extends StatelessWidget {
                   level.next == null
                       ? 'Legend status. You’re carrying the batch!'
                       : '$toNext more save${toNext == 1 ? '' : 's'} to ${HeroLevel.of(level.next!).name}',
-                  style: AppText.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w700),
+                  style: AppText.caption.copyWith(color: AppColors.white, fontWeight: FontWeight.w500),
                 ),
               ),
               GestureDetector(
@@ -161,7 +157,7 @@ class _MyHeroCard extends StatelessWidget {
                 child: Row(children: [
                   Text('Upload', style: AppText.label.copyWith(color: AppColors.white, fontSize: 13.5)),
                   const SizedBox(width: 4),
-                  const Icon(PhosphorIconsBold.plusCircle, color: AppColors.white, size: 18),
+                  const AppIcon(AppIcons.plusCircle, color: AppColors.white, size: 18),
                 ]),
               ),
             ],
@@ -204,13 +200,19 @@ class _PodiumSpot extends StatelessWidget {
     final e = entry;
     if (e == null) return const SizedBox();
     final first = place == 1;
-    final ring = switch (place) { 1 => AppColors.yellowBright, 2 => AppColors.gray300, _ => const Color(0xFFE8A06A) };
+    final ring = first ? AppColors.yellow : AppColors.gray300;
     return Column(
       children: [
         if (first)
-          const Icon(PhosphorIconsFill.crownSimple, color: AppColors.yellowBright, size: 28)
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: AppColors.yellow, shape: BoxShape.circle),
+            child: const AppIcon(AppIcons.crown, color: AppColors.ink, size: 18),
+          )
         else
-          const SizedBox(height: 10),
+          const SizedBox(height: 30),
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.all(3),
@@ -259,7 +261,6 @@ class _RankRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final u = entry.user;
     return Container(
-      color: isMe ? AppColors.blueSoft : null,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
         children: [
@@ -274,15 +275,16 @@ class _RankRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isMe ? '${u.displayName} (you)' : u.displayName, style: AppText.subtitle),
+                Text(isMe ? '${u.displayName} (you)' : u.displayName,
+                    style: AppText.subtitle.copyWith(color: isMe ? AppColors.blue : AppColors.ink)),
                 Text([HeroLevel.of(u.saves).name, if (u.programLabel != null) u.programLabel!].join(' · '),
                     style: AppText.caption),
               ],
             ),
           ),
-          Text('${u.saves}', style: AppText.title.copyWith(fontWeight: FontWeight.w900)),
+          Text('${u.saves}', style: AppText.title),
           const SizedBox(width: 4),
-          const Icon(PhosphorIconsFill.lightning, size: 16, color: AppColors.yellowBright),
+          Text('saves', style: AppText.caption),
         ],
       ),
     );
@@ -294,7 +296,7 @@ class _LevelsLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const icons = [PhosphorIconsDuotone.plant, PhosphorIconsDuotone.handshake, PhosphorIconsDuotone.lightning, PhosphorIconsDuotone.crown];
+    const icons = [AppIcons.plant, AppIcons.handshake, AppIcons.lightning, AppIcons.crown];
     return Row(
       children: [
         for (var i = 0; i < HeroLevel.levels.length; i++) ...[
@@ -303,9 +305,15 @@ class _LevelsLegend extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
               child: Column(
                 children: [
-                  Icon(icons[i], color: AppColors.purple, size: 24),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(color: AppColors.blue, shape: BoxShape.circle),
+                    child: AppIcon(icons[i], color: AppColors.white, size: 18),
+                  ),
                   const SizedBox(height: 6),
-                  Text(HeroLevel.levels[i].name, style: AppText.caption.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                  Text(HeroLevel.levels[i].name, style: AppText.caption.copyWith(fontWeight: FontWeight.w500, color: AppColors.ink)),
                   Text('${HeroLevel.levels[i].min}+', style: AppText.caption),
                 ],
               ),

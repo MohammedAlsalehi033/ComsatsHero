@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_icons.dart';
+
 import '../theme/motion.dart';
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
@@ -11,8 +13,8 @@ enum ButtonVariant { primary, secondary, ghost, danger, dark }
 /// loading state that swaps the label for a spinner, and the press animation.
 class AppButton extends StatelessWidget {
   final String label;
-  final IconData? icon;
-  final IconData? trailingIcon;
+  final AppIconData? icon;
+  final AppIconData? trailingIcon;
   final VoidCallback? onPressed;
   final ButtonVariant variant;
   final bool loading;
@@ -46,7 +48,7 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final disabled = onPressed == null && !loading;
     final (Color fg, Gradient? gradient, Color? bg, BoxBorder? border, List<BoxShadow>? shadow) = switch (variant) {
-      ButtonVariant.primary => (AppColors.white, AppGradients.brand, null, null, disabled ? null : AppShadows.brandGlow),
+      ButtonVariant.primary => (AppColors.white, AppGradients.brand, null, null, null),
       ButtonVariant.dark => (AppColors.white, null, AppColors.ink, null, null),
       ButtonVariant.secondary => (AppColors.ink, null, AppColors.white, Border.all(color: AppColors.gray200, width: 1.4), null),
       ButtonVariant.ghost => (AppColors.blue, null, Colors.transparent, null, null),
@@ -67,11 +69,11 @@ class AppButton extends StatelessWidget {
               key: const ValueKey('label'),
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 10)],
+                if (icon != null) ...[AppIcon(icon!, size: 20, color: fg), const SizedBox(width: 10)],
                 Flexible(
                   child: Text(label, style: AppText.label.copyWith(color: fg), overflow: TextOverflow.ellipsis),
                 ),
-                if (trailingIcon != null) ...[const SizedBox(width: 8), Icon(trailingIcon, size: 18, color: fg)],
+                if (trailingIcon != null) ...[const SizedBox(width: 8), AppIcon(trailingIcon!, size: 18, color: fg)],
               ],
             ),
     );
@@ -104,7 +106,7 @@ class AppButton extends StatelessWidget {
 /// Round icon-only button (back, share, close…). Always has a label for
 /// screen readers.
 class AppIconButton extends StatelessWidget {
-  final IconData icon;
+  final AppIconData icon;
   final String label;
   final VoidCallback? onPressed;
   final bool filled;
@@ -137,7 +139,7 @@ class AppIconButton extends StatelessWidget {
             shape: BoxShape.circle,
             border: filled ? Border.all(color: AppColors.gray200) : null,
           ),
-          child: Icon(icon, size: 21, color: color ?? AppColors.ink),
+          child: AppIcon(icon, size: 21, color: color ?? AppColors.ink),
         ),
       ),
     );

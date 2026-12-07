@@ -19,6 +19,7 @@ class PaperTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fg, bg) = typeColors(paper.type);
+    final meta = showSubject ? '${paper.type} · ${paper.year}' : '';
     final by = !showUploader || paper.uploaderName == null ? '' : ' · by ${_short(paper.uploaderName!)}';
     return AppCard(
       padding: const EdgeInsets.all(12),
@@ -27,18 +28,11 @@ class PaperTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 52,
-            height: 58,
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
             decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(PhosphorIconsFill.fileText, color: fg, size: 22),
-                const SizedBox(height: 2),
-                Text(paper.type.toUpperCase(),
-                    style: AppText.overline.copyWith(fontSize: 9.5, letterSpacing: 0.8, color: fg)),
-              ],
-            ),
+            child: AppIcon(AppIcons.fileText, color: fg, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -53,7 +47,7 @@ class PaperTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  showSubject ? '${paper.year}${showUploader ? by : ' · ${timeAgo(paper.uploadedAt)}'}' : 'Shared${by.replaceFirst(' ·', '')} · ${timeAgo(paper.uploadedAt)}',
+                  showSubject ? '$meta${showUploader ? by : ' · ${timeAgo(paper.uploadedAt)}'}' : 'Shared${by.replaceFirst(' ·', '')} · ${timeAgo(paper.uploadedAt)}',
                   style: AppText.caption,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -62,7 +56,7 @@ class PaperTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          trailing ?? const Icon(PhosphorIconsBold.caretRight, size: 18, color: AppColors.gray400),
+          trailing ?? const AppIcon(AppIcons.caretRight, size: 18, color: AppColors.gray400),
         ],
       ),
     );
